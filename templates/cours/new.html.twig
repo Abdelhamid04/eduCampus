@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau cours{% endblock %}
+
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (function () {
+            const form = document.getElementById('cours-form');
+            if (!form) {
+                return;
+            }
+
+            const fields = {
+                titre: document.getElementById('{{ form.titre.vars.id }}'),
+                description: document.getElementById('{{ form.description.vars.id }}'),
+                niveau: document.getElementById('{{ form.niveau.vars.id }}'),
+                domaine: document.getElementById('{{ form.domaine.vars.id }}')
+            };
+
+            function clearError(input) {
+                if (!input) return;
+                input.classList.remove('is-invalid');
+                const parent = input.closest('.col-12, .col-md-6') || input.parentElement;
+                if (!parent) return;
+                const old = parent.querySelector('.js-invalid-feedback');
+                if (old) old.remove();
+            }
+
+            function showError(input, message) {
+                if (!input) return;
+                clearError(input);
+                input.classList.add('is-invalid');
+                const parent = input.closest('.col-12, .col-md-6') || input.parentElement;
+                if (!parent) return;
+                const feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback d-block js-invalid-feedback';
+                feedback.textContent = message;
+                parent.appendChild(feedback);
+            }
+
+            form.addEventListener('submit', function (event) {
+                Object.values(fields).forEach(clearError);
+                let firstInvalid = null;
+
+                const titre = (fields.titre?.value || '').trim();
+                if (titre.length < 3) {
+                    showError(fields.titre, 'Le titre doit contenir au moins 3 caracteres.');
+                    firstInvalid = firstInvalid || fields.titre;
+                }
+
+                const description = (fields.description?.value || '').trim();
+                if (description.length < 10) {
+                    showError(fields.description, 'La description doit contenir au moins 10 caracteres.');
+                    firstInvalid = firstInvalid || fields.description;
+                }
+
+                const niveau = (fields.niveau?.value || '').trim();
+                if (!niveau) {
+                    showError(fields.niveau, 'Veuillez selectionner un niveau.');
+                    firstInvalid = firstInvalid || fields.niveau;
+                }
+
+                const domaine = (fields.domaine?.value || '').trim();
+                if (domaine.length < 2) {
+                    showError(fields.domaine, 'Le domaine doit contenir au moins 2 caracteres.');
+                    firstInvalid = firstInvalid || fields.domaine;
+                }
+
+                if (firstInvalid) {
+                    event.preventDefault();
+                    firstInvalid.focus();
+                }
+            });
+        })();
+    </script>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex justify-content-between align-items-center position-relative">
+            <div>
+                <h1 class="h2 mb-1">Nouveau cours</h1>
+                <p class="text-muted mb-0">Creez un nouveau cours avec ses informations principales.</p>
+            </div>
+            <a href="{{ path('app_cours_index') }}" class="btn btn-light border">
+                <i class="bi bi-arrow-left me-1"></i>Retour
+            </a>
+        </div>
+    </section>
+
+    <div class="ma-card">
+        <div class="card-body p-3 p-md-4">
+            {{ include('cours/_form.html.twig') }}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

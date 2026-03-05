@@ -1,0 +1,16 @@
+<header class="page-header py-3 bg-transparent">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h3 mb-0">{{ title|default('Page') }}</h2>
+            {% if breadcrumb is defined %}
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        {% for item in breadcrumb %}
+                            <li class="breadcrumb-item">{% if item.href %}<a href="{{ item.href }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}</li>
+                        {% endfor %}
+                    </ol>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</header>

@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ chapitre.titre }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-start gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Chapitre</span>
+                    <span class="ma-chip">Ordre {{ chapitre.ordre }}</span>
+                </div>
+                <h1 class="h2 mb-1">{{ chapitre.titre }}</h1>
+                <p class="text-muted mb-0">{{ chapitre.description|default('Aucune description.') }}</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ path('app_student_cours_show', {'id': chapitre.cours.id}) }}#chapitres" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Retour chapitre
+                </a>
+                {% if chapitre.fichierC %}
+                    <a class="btn btn-outline-primary" href="{{ asset('uploads/chapitres/' ~ chapitre.fichierC) }}" target="_blank" rel="noopener">
+                        <i class="bi bi-download me-1"></i>Telecharger
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-4">
+        <div class="col-lg-6">
+            <article class="ma-card h-100 overflow-hidden">
+                <div class="p-3 p-md-4 border-bottom">
+                    <h2 class="h6 mb-0">TD associes</h2>
+                </div>
+                <div class="p-3 p-md-4">
+                    {% if tds|length == 0 %}
+                        <p class="text-muted mb-0">Aucun TD pour ce chapitre.</p>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 ma-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Titre</th>
+                                        <th>Niveau</th>
+                                        <th>Fichier</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for td in tds %}
+                                        <tr>
+                                            <td class="fw-semibold">{{ td.titre }}</td>
+                                            <td><span class="badge bg-info">{{ td.niveau }}</span></td>
+                                            <td>
+                                                {% if td.fichier %}
+                                                    <a class="btn btn-sm btn-outline-primary" href="{{ asset('uploads/td/' ~ td.fichier) }}" target="_blank" rel="noopener">Telecharger</a>
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+
+        <div class="col-lg-6">
+            <article class="ma-card h-100 overflow-hidden">
+                <div class="p-3 p-md-4 border-bottom">
+                    <h2 class="h6 mb-0">Videos explicatives</h2>
+                </div>
+                <div class="p-3 p-md-4">
+                    {% if videos|length == 0 %}
+                        <p class="text-muted mb-0">Aucune video pour ce chapitre.</p>
+                    {% else %}
+                        <div class="d-flex flex-column gap-2">
+                            {% for video in videos %}
+                                <div class="ma-kpi d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <div class="fw-semibold">{{ video.titre }}</div>
+                                        <div class="small text-muted">{{ video.description|default('')|length > 90 ? video.description|slice(0, 90) ~ '...' : video.description }}</div>
+                                    </div>
+                                    {% if video.videoFile %}
+                                        <a class="btn btn-sm btn-danger" href="{{ asset('uploads/videos/' ~ video.videoFile) }}" target="_blank" rel="noopener">Regarder</a>
+                                    {% elseif video.urlVideo %}
+                                        <a class="btn btn-sm btn-danger" href="{{ video.urlVideo }}" target="_blank" rel="noopener">Regarder</a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+<div {{ attributes }} class="d-flex flex-column align-items-lg-end gap-2">
+    <div>
+        {% if mode == 'AI' %}
+            <span class="badge bg-success">Mode recommandation: AI</span>
+        {% else %}
+            <span class="badge bg-secondary">Mode recommandation: V1</span>
+        {% endif %}
+    </div>
+
+    <button
+        type="button"
+        class="btn btn-sm btn-light border"
+        data-action="live#action"
+        data-live-action-param="toggleHelp"
+    >
+        Comment ca marche ?
+    </button>
+
+    {% if showHelp %}
+        <div class="small text-muted text-lg-end">
+            {% if mode == 'AI' %}
+                L'AI re-classe les meilleurs candidats V1 pour prioriser les produits les plus pertinents.
+            {% else %}
+                Le classement est calcule par regles metier (historique, panier, categories et top ventes).
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

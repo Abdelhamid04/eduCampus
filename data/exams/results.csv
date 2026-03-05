@@ -1,0 +1,16 @@
+email,subject,score,attempt,taken_at,certificate_path
+student1@example.com,math,0,1,2026-02-08T21:05:18+00:00,
+student1@example.com,math,100,2,2026-02-08T21:05:33+00:00,/uploads/certificates/student1_example_com_math_20260208210533.txt
+senda.hajri@esprit.tn,math,100,1,2026-02-08T21:28:45+00:00,/uploads/certificates/senda_hajri_esprit_tn_math_20260208212845.txt
+senda.hajri@esprit.tn,math,20,2,2026-02-08T21:30:13+00:00,
+testuser@example.com,math,100,1,2026-02-08T21:39:00+00:00,/uploads/certificates/testuser_example_com_math_20260208213900.txt
+fff@gmail.com,math,20,1,2026-02-08T21:48:46+00:00,
+fff@gmail.com,math,20,2,2026-02-08T21:49:03+00:00,
+abdlahmid.ellab@gmail.com,math,100,1,2026-02-08T21:51:17+00:00,/uploads/certificates/abdlahmid_ellab_gmail_com_math_20260208215117.txt
+dhirar@gmail.com,math,100,1,2026-02-09T14:40:21+00:00,/uploads/certificates/dhirar_gmail_com_math_20260209144021.txt
+senda@gmail.com,math,40,1,2026-02-09T14:44:57+00:00,
+ff@gmail.com,exam_11,0,1,2026-02-16T19:29:45+00:00,
+ff@gmail.com,exam_11,100,2,2026-02-16T19:29:54+00:00,/uploads/certificates/ff_gmail_com_exam_11_20260216192954.txt
+aa@gmail.com,exam_11,0,1,2026-02-16T19:49:42+00:00,
+aa@gmail.com,exam_16,50,1,2026-02-16T20:52:49+00:00,/uploads/certificates/aa_gmail_com_exam_16_20260216205249.txt
+aa@gmail.com,exam_15,100,1,2026-02-16T20:58:57+00:00,/uploads/certificates/aa_gmail_com_exam_15_20260216205857.txt

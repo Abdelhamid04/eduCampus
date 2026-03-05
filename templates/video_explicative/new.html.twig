@@ -1,0 +1,144 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter Video{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    {% set chapitreId = app.request.query.get('chapitre') %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+                <div>
+                    <h1 class="h2 mb-1">Ajouter une video explicative</h1>
+                    <p class="text-muted mb-0">Renseignez les informations de la video et associez-la au cours/chapitre.</p>
+                </div>
+                <a href="{{ chapitreId ? path('app_video_index', {'chapitre': chapitreId}) : path('app_video_index') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Retour
+                </a>
+                <a href="{{ path('app_video_ai_new', chapitreId ? {'chapitre': chapitreId} : {}) }}" class="btn btn-outline-success">
+                    <i class="bi bi-magic me-1"></i>Video IA
+                </a>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <article class="ma-card p-3 p-md-4">
+                    {{ include('video_explicative/_form.html.twig', {'form': form}) }}
+                </article>
+            </div>
+
+            <div class="col-lg-4">
+                <aside class="ma-card p-3 p-md-4">
+                    <h6 class="mb-3">Conseils</h6>
+                    <ul class="small text-muted mb-0 ps-3">
+                        <li>Titre clair et explicite.</li>
+                        <li>Description courte et utile.</li>
+                        <li>Le niveau et le domaine se remplissent automatiquement.</li>
+                        <li>Ajoutez soit une URL video, soit un fichier video.</li>
+                    </ul>
+                </aside>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (function () {
+            const form = document.getElementById('video-form');
+            if (!form) {
+                return;
+            }
+
+            const fields = {
+                titre: document.getElementById('{{ form.titre.vars.id }}'),
+                urlVideo: document.getElementById('{{ form.urlVideo.vars.id }}'),
+                videoFileUpload: document.getElementById('{{ form.videoFileUpload.vars.id }}'),
+                description: document.getElementById('{{ form.description.vars.id }}'),
+                cours: document.getElementById('{{ form.cours.vars.id }}'),
+                chapitre: document.getElementById('{{ form.chapitre.vars.id }}')
+            };
+
+            function clearError(input) {
+                if (!input) return;
+                input.classList.remove('is-invalid');
+                const container = input.closest('.mb-3') || input.closest('.col-md-6') || input.parentElement;
+                if (!container) return;
+                const oldMessage = container.querySelector('.js-invalid-feedback');
+                if (oldMessage) oldMessage.remove();
+            }
+
+            function showError(input, message) {
+                if (!input) return;
+                clearError(input);
+                input.classList.add('is-invalid');
+                const container = input.closest('.mb-3') || input.closest('.col-md-6') || input.parentElement;
+                if (!container) return;
+                const feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback d-block js-invalid-feedback';
+                feedback.textContent = message;
+                container.appendChild(feedback);
+            }
+
+            function isValidUrl(value) {
+                try {
+                    const u = new URL(value);
+                    return u.protocol === 'http:' || u.protocol === 'https:';
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            form.addEventListener('submit', function (event) {
+                Object.values(fields).forEach(clearError);
+
+                let firstInvalid = null;
+
+                const titre = (fields.titre?.value || '').trim();
+                if (titre.length < 3) {
+                    showError(fields.titre, 'Le titre doit contenir au moins 3 caracteres.');
+                    firstInvalid = firstInvalid || fields.titre;
+                }
+
+                const urlVideo = (fields.urlVideo?.value || '').trim();
+                const hasFile = !!(fields.videoFileUpload?.files && fields.videoFileUpload.files.length > 0);
+                if (!urlVideo && !hasFile) {
+                    showError(fields.urlVideo, 'Fournissez une URL video ou un fichier video.');
+                    firstInvalid = firstInvalid || fields.urlVideo;
+                } else if (urlVideo && !isValidUrl(urlVideo)) {
+                    showError(fields.urlVideo, 'Veuillez saisir une URL valide (http/https).');
+                    firstInvalid = firstInvalid || fields.urlVideo;
+                }
+
+                const description = (fields.description?.value || '').trim();
+                if (description.length < 10) {
+                    showError(fields.description, 'La description doit contenir au moins 10 caracteres.');
+                    firstInvalid = firstInvalid || fields.description;
+                }
+
+                const cours = (fields.cours?.value || '').trim();
+                if (!cours) {
+                    showError(fields.cours, 'Veuillez selectionner un cours.');
+                    firstInvalid = firstInvalid || fields.cours;
+                }
+
+                const chapitre = (fields.chapitre?.value || '').trim();
+                if (!chapitre) {
+                    showError(fields.chapitre, 'Veuillez selectionner un chapitre.');
+                    firstInvalid = firstInvalid || fields.chapitre;
+                }
+
+                if (firstInvalid) {
+                    event.preventDefault();
+                    firstInvalid.focus();
+                }
+            });
+        })();
+    </script>
+{% endblock %}

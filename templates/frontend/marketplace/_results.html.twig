@@ -1,0 +1,220 @@
+{# Results Info #}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <p class="text-muted mb-0">
+                    <strong>{{ total }}</strong> produit(s) trouvé(s)
+                    {% if search %}
+                        pour "<strong>{{ search }}</strong>"
+                    {% endif %}
+                    {% if categorie_filter %}
+                        dans la catégorie "<strong>{{ categorie_filter }}</strong>"
+                    {% endif %}
+                    {% if type_filter %}
+                        de type "<strong>{{ type_filter }}</strong>"
+                    {% endif %}
+                </p>
+            </div>
+            <div>
+                <small class="text-muted">Page {{ current_page }} / {{ pages }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Products Grid #}
+{% if produits is not empty %}
+    <div class="row g-4 mb-5">
+        {% for produit in produits %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card shadow-sm border-0 h-100 product-card" style="transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                    <div style="height: 250px; background: #f8f9fa; overflow: hidden; border-radius: 12px 12px 0 0; position: relative;">
+                        {% if produit.image %}
+                            <img src="{{ asset('uploads/' ~ produit.image) }}" alt="{{ produit.nom }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center h-100">
+                                <i class="fas fa-image fa-5x text-muted" style="opacity: 0.3;"></i>
+                            </div>
+                        {% endif %}
+                        <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            {% if produit.categorie %}
+                                <span class="badge bg-info">{{ produit.categorie }}</span>
+                            {% endif %}
+                            {% if produit.type %}
+                                <span class="badge" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">{{ produit.type }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-2" style="color: #667eea; line-height: 1.4; min-height: 50px;">
+                            {{ produit.nom|length > 50 ? produit.nom|slice(0, 50) ~ '...' : produit.nom }}
+                        </h5>
+                        
+                        <p class="text-muted small mb-3" style="line-height: 1.4; min-height: 50px;">
+                            {{ produit.description|length > 80 ? produit.description|slice(0, 80) ~ '...' : produit.description }}
+                        </p>
+
+                        <div class="mb-3">
+                            <span class="badge" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); font-size: 1.1rem; padding: 0.5rem 1rem;">
+                                <i class="fas fa-euro-sign me-1"></i>{{ produit.prix|number_format(2, ',', ' ') }}
+                            </span>
+                            {% set stock = produit.stock is not null ? produit.stock : 0 %}
+                            {% if stock <= 0 %}
+                                <span class="badge bg-danger ms-2">Epuisee</span>
+                            {% elseif stock < 5 %}
+                                <span class="badge bg-warning text-dark ms-2">Reste {{ stock }}</span>
+                            {% else %}
+                                <span class="badge bg-success ms-2">En stock</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="{{ path('app_marketplace_produit_show', {id: produit.id}) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye me-2"></i>Voir détails
+                            </a>
+                            {% if app.user %}
+                                <form method="POST" action="{{ path('app_panier_toggle', {'id': produit.id}) }}" class="d-inline js-panier-toggle">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('toggle_panier' ~ produit.id) }}">
+                                        <input type="hidden" name="quantite" value="1">
+                                        {% if stock <= 0 %}
+                                            <button type="button" class="btn btn-secondary btn-sm w-100" disabled>
+                                                <i class="fas fa-times-circle me-2"></i>Epuisee
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-primary-custom btn-sm w-100">
+                                                <i class="fas fa-shopping-cart me-2"></i>Ajouter au panier
+                                            </button>
+                                        {% endif %}
+                                </form>
+                            {% else %}
+                                <a href="{{ path('app_login') }}" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-lock me-2"></i>Connectez-vous
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+        <nav aria-label="Pagination" class="mb-5">
+            <ul class="pagination justify-content-center">
+                {% if current_page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ path('app_marketplace', {
+                            search: search,
+                            categorie: categorie_filter,
+                            type: type_filter,
+                            sort: sort_by,
+                            page: current_page - 1
+                        }) }}">
+                            <i class="fas fa-chevron-left me-2"></i>Précédent
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="fas fa-chevron-left me-2"></i>Précédent
+                        </span>
+                    </li>
+                {% endif %}
+
+                {% set start_page = max(1, current_page - 2) %}
+                {% set end_page = min(pages, current_page + 2) %}
+
+                {% if start_page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ path('app_marketplace', {
+                            search: search,
+                            categorie: categorie_filter,
+                            type: type_filter,
+                            sort: sort_by,
+                            page: 1
+                        }) }}">1</a>
+                    </li>
+                    {% if start_page > 2 %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endif %}
+
+                {% for page_num in start_page..end_page %}
+                    {% if page_num == current_page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ path('app_marketplace', {
+                                search: search,
+                                categorie: categorie_filter,
+                                type: type_filter,
+                                sort: sort_by,
+                                page: page_num
+                            }) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if end_page < pages %}
+                    {% if end_page < pages - 1 %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ path('app_marketplace', {
+                            search: search,
+                            categorie: categorie_filter,
+                            type: type_filter,
+                            sort: sort_by,
+                            page: pages
+                        }) }}">{{ pages }}</a>
+                    </li>
+                {% endif %}
+
+                {% if current_page < pages %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ path('app_marketplace', {
+                            search: search,
+                            categorie: categorie_filter,
+                            type: type_filter,
+                            sort: sort_by,
+                            page: current_page + 1
+                        }) }}">
+                            Suivant<i class="fas fa-chevron-right ms-2"></i>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            Suivant<i class="fas fa-chevron-right ms-2"></i>
+                        </span>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center py-5">
+                <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; width: 100px; height: 100px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 2rem;">
+                    <i class="fas fa-search fa-3x"></i>
+                </div>
+                <h3 class="fw-bold mb-3">Aucun produit trouvé</h3>
+                <p class="text-muted mb-4">
+                    Désolé, nous n'avons pas trouvé de produits correspondant à vos critères de recherche.
+                </p>
+                <a href="{{ path('app_marketplace') }}" class="btn btn-primary-custom">
+                    <i class="fas fa-redo me-2"></i>Réinitialiser la recherche
+                </a>
+            </div>
+        </div>
+    </div>
+{% endif %}

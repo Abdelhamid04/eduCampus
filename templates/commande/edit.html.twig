@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Commande{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <h1 class="h2 mb-1">Modifier la commande</h1>
+                <p class="text-muted mb-0">Mettez a jour les informations de la commande.</p>
+            </div>
+            <a href="{{ path('app_commande_index') }}" class="btn btn-light border">Retour liste</a>
+        </section>
+
+        <article class="ma-card p-3 p-md-4 mb-4">
+            {{ include('commande/_form.html.twig', {'button_label': 'Mettre a jour', 'show_payment': false}) }}
+        </article>
+
+        <article class="ma-card p-3 p-md-4 border-danger">
+            <h6 class="text-danger mb-2">Zone sensible</h6>
+            <p class="text-muted mb-3">La suppression est definitive.</p>
+            {{ include('commande/_delete_form.html.twig') }}
+        </article>
+    </div>
+{% endblock %}

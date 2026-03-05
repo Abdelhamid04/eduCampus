@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Produits{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .chart-shell {
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            min-height: 320px;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Marketplace admin</span>
+                    <span class="ma-chip">Analyse catalogue</span>
+                </div>
+                <h1 class="h2 mb-1">Dashboard produits</h1>
+                <p class="text-muted mb-0">Vue globale des prix et de la repartition du catalogue.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ path('app_stats_commandes') }}" class="btn btn-outline-primary">Stats commandes</a>
+                <a href="{{ path('app_produit_index') }}" class="btn btn-light border">Retour liste produits</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="ma-kpi h-100">
+                <div class="small text-muted">Total produits</div>
+                <div class="h4 mb-0">{{ total_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="ma-kpi h-100">
+                <div class="small text-muted">Prix moyen</div>
+                <div class="h4 mb-0">{{ avg_price is not null ? (avg_price|number_format(2, ',', ' ')) ~ ' DT' : '-' }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="ma-kpi h-100">
+                <div class="small text-muted">Top 5 moins chers</div>
+                <div class="h4 mb-0">{{ top_cheapest|length }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="ma-kpi h-100">
+                <div class="small text-muted">Top 5 plus chers</div>
+                <div class="h4 mb-0">{{ top_expensive|length }}</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <article class="ma-card p-3 p-md-4">
+                <h5 class="mb-3">Repartition par type</h5>
+                <div class="chart-shell">
+                    {{ render_chart(type_chart, {'class': 'w-100', 'style': 'min-height: 290px;'}) }}
+                </div>
+            </article>
+        </div>
+        <div class="col-lg-6">
+            <article class="ma-card p-3 p-md-4">
+                <h5 class="mb-3">Repartition par categorie</h5>
+                <div class="chart-shell">
+                    {{ render_chart(categorie_chart, {'class': 'w-100', 'style': 'min-height: 290px;'}) }}
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="row g-4">
+        <div class="col-xl-6">
+            <article class="ma-card overflow-hidden">
+                <div class="p-3 p-md-4 border-bottom">
+                    <h5 class="mb-0">Top 5 produits les moins chers</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0 ma-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Id</th>
+                                <th>Nom</th>
+                                <th>Prix</th>
+                                <th>Type</th>
+                                <th class="pe-3">Categorie</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for produit in top_cheapest %}
+                            <tr>
+                                <td class="ps-3">{{ produit.id }}</td>
+                                <td>{{ produit.nom }}</td>
+                                <td class="fw-semibold text-success">{{ produit.prix|number_format(2, ',', ' ') }} DT</td>
+                                <td>{{ produit.type }}</td>
+                                <td class="pe-3">{{ produit.categorie }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Aucun produit trouve.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-xl-6">
+            <article class="ma-card overflow-hidden">
+                <div class="p-3 p-md-4 border-bottom">
+                    <h5 class="mb-0">Top 5 produits les plus chers</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0 ma-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Id</th>
+                                <th>Nom</th>
+                                <th>Prix</th>
+                                <th>Type</th>
+                                <th class="pe-3">Categorie</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for produit in top_expensive %}
+                            <tr>
+                                <td class="ps-3">{{ produit.id }}</td>
+                                <td>{{ produit.nom }}</td>
+                                <td class="fw-semibold text-success">{{ produit.prix|number_format(2, ',', ' ') }} DT</td>
+                                <td>{{ produit.type }}</td>
+                                <td class="pe-3">{{ produit.categorie }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Aucun produit trouve.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </div>
+    </section>
+</div>
+
+{% endblock %}

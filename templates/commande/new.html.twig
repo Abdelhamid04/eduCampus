@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Commande{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .co-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: .75rem;
+            background: #fff;
+        }
+
+        .co-item-img {
+            width: 68px;
+            height: 68px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <h1 class="h2 mb-1">Finaliser votre commande</h1>
+                <p class="text-muted mb-0">Verifiez vos informations et choisissez votre mode de paiement.</p>
+            </div>
+            <a href="{{ path('app_marketplace_panier') }}" class="btn btn-light border">
+                <i class="bi bi-arrow-left me-1"></i>Retour au panier
+            </a>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <article class="ma-card p-3 p-md-4 mb-4">
+                    <h5 class="mb-3">Informations client</h5>
+                    <div class="mb-2">
+                        <small class="text-muted d-block">Email</small>
+                        <div class="fw-semibold">{{ user_email|default('-') }}</div>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted d-block">Nom</small>
+                        <div class="fw-semibold">{{ user_name|default('-') }}</div>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block">Numero</small>
+                        <div class="fw-semibold">{{ user_phone|default('-') }}</div>
+                    </div>
+                </article>
+
+                <article class="ma-card p-3 p-md-4">
+                    <h5 class="mb-3">Recapitulatif</h5>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Total</span>
+                        <span class="h4 mb-0 text-success">{{ computed_total is not null ? computed_total : 0 }} DT</span>
+                    </div>
+                    <p class="small text-muted mt-3 mb-0">Le total est calcule automatiquement depuis le panier.</p>
+                </article>
+            </div>
+
+            <div class="col-lg-8">
+                <article class="ma-card p-3 p-md-4">
+                    <h5 class="mb-3">Produits de la commande</h5>
+                    {% set produits = commande.produits|default([]) %}
+                    {% if produits is not empty %}
+                        <div class="d-flex flex-column gap-2 mb-4">
+                            {% for item in produits %}
+                                {% set qty = (item.quantite|default(1))|abs %}
+                                {% if qty < 1 %}{% set qty = 1 %}{% endif %}
+                                {% set prix = item.prix|default(0) %}
+                                <div class="co-item d-flex justify-content-between align-items-center gap-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        {% if item.image is defined and item.image %}
+                                            <img src="{{ asset('uploads/' ~ item.image) }}" alt="{{ item.nom|default('Produit') }}" class="co-item-img">
+                                        {% else %}
+                                            <div class="co-item-img d-flex align-items-center justify-content-center text-muted small">Image</div>
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-semibold">{{ item.nom|default('Produit') }}</div>
+                                            <div class="small text-muted">Quantite: {{ qty }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small text-muted">{{ prix }} DT / unite</div>
+                                        <div class="fw-semibold text-success">{{ (prix * qty)|number_format(2, '.', ' ') }} DT</div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning mb-4">Aucun produit dans la commande.</div>
+                    {% endif %}
+
+                    <h5 class="mb-3">Paiement et details</h5>
+                    {{ include('commande/_form.html.twig', {'button_label': 'Valider', 'show_payment': true, 'is_user_checkout': true}) }}
+                </article>
+            </div>
+        </div>
+    </div>
+{% endblock %}

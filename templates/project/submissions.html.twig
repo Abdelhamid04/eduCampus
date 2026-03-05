@@ -1,0 +1,237 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Soumissions - {{ project.title }}{% endblock %}
+
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+                <div>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="ma-chip">Projets admin</span>
+                        <span class="ma-chip">{{ submissions|length }} resultat{{ submissions|length > 1 ? 's' : '' }}</span>
+                    </div>
+                    <h1 class="h2 mb-1">Soumissions</h1>
+                    <p class="text-muted mb-0">Projet: <span class="fw-semibold text-dark">{{ project.title }}</span></p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('app_project_show', {id: project.id}) }}" class="btn btn-light border">
+                        <i class="bi bi-arrow-left me-1"></i>Retour au projet
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <div class="ma-card mb-4">
+            <div class="card-body p-3 p-md-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span id="submissions-count-badge" class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                        {{ submissions|length }} resultat{{ submissions|length > 1 ? 's' : '' }}
+                    </span>
+                </div>
+
+                <form id="submissions-filter-form" method="get" class="row g-2">
+                    <div class="col-12 col-lg-7">
+                        <label for="submission-search" class="form-label small text-muted mb-1">Recherche</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input
+                                id="submission-search"
+                                type="search"
+                                name="q"
+                                class="form-control border-start-0"
+                                placeholder="Email etudiant ou contenu de la reponse"
+                                value="{{ q|default('') }}"
+                            >
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <label for="submission-sort" class="form-label small text-muted mb-1">Tri date</label>
+                        <select id="submission-sort" name="sort" class="form-select">
+                            <option value="DESC" {{ sort == 'DESC' ? 'selected' : '' }}>Plus recentes d'abord</option>
+                            <option value="ASC" {{ sort == 'ASC' ? 'selected' : '' }}>Plus anciennes d'abord</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2 d-flex align-items-end gap-2">
+                        <a id="submissions-reset-btn" class="btn btn-outline-secondary" href="{{ path('app_project_submissions', {'id': project.id}) }}">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="ma-card">
+            <div class="card-body p-0">
+                {% if submissions is empty %}
+                    <div class="text-center py-5 px-3">
+                        <div class="icon-lg bg-light rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center">
+                            <i class="bi bi-inbox fs-4 text-muted"></i>
+                        </div>
+                        <h5 class="mb-1">Aucune soumission trouvee</h5>
+                        <p class="text-muted mb-3">Essayez de modifier les filtres ou revenir au projet.</p>
+                        <a href="{{ path('app_project_show', {id: project.id}) }}" class="btn btn-outline-primary">Retour au projet</a>
+                    </div>
+                {% else %}
+                    <div id="submissions-no-match" class="text-center py-5 px-3 d-none">
+                        <div class="icon-lg bg-light rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center">
+                            <i class="bi bi-search fs-4 text-muted"></i>
+                        </div>
+                        <h5 class="mb-1">Aucun resultat pour ce filtre</h5>
+                        <p class="text-muted mb-0">Modifiez votre recherche ou reinitialisez les filtres.</p>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="submissions-table" class="table align-middle mb-0 ma-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Etudiant</th>
+                                    <th>Reponse</th>
+                                    <th class="text-center">Cahier</th>
+                                    <th class="text-center">Dossier</th>
+                                    <th class="pe-3">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissions-tbody">
+                                {% for s in submissions %}
+                                    {% set cleanText = s.textResponse|default('-')|striptags %}
+                                    {% set studentEmail = submission_student_emails[s.id]|default('Utilisateur supprime') %}
+                                    {% set searchBlob = (studentEmail ~ ' ' ~ cleanText)|lower %}
+                                    <tr data-search="{{ searchBlob|e('html_attr') }}" data-ts="{{ s.submittedAt ? s.submittedAt|date('U') : 0 }}">
+                                        <td class="ps-3 fw-semibold">{{ studentEmail }}</td>
+                                        <td>
+                                            <div class="text-wrap" style="max-width: 380px;">
+                                                {{ cleanText|length > 90 ? cleanText|slice(0, 90) ~ '...' : cleanText }}
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            {% if s.cahierPath %}
+                                                <a href="/{{ s.cahierPath }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-file-earmark-arrow-down me-1"></i>Ouvrir
+                                                </a>
+                                            {% else %}
+                                                <span class="badge bg-light text-muted border">N/A</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            {% if s.dossierPath %}
+                                                <a href="/{{ s.dossierPath }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-folder2-open me-1"></i>Ouvrir
+                                                </a>
+                                            {% else %}
+                                                <span class="badge bg-light text-muted border">N/A</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="pe-3 text-nowrap text-muted">
+                                            {{ s.submittedAt ? s.submittedAt|date('d/m/Y H:i') : '-' }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('submissions-filter-form');
+            const searchInput = document.getElementById('submission-search');
+            const sortSelect = document.getElementById('submission-sort');
+            const resetBtn = document.getElementById('submissions-reset-btn');
+            const tbody = document.getElementById('submissions-tbody');
+            const noMatch = document.getElementById('submissions-no-match');
+            const countBadge = document.getElementById('submissions-count-badge');
+
+            if (!form || !searchInput || !sortSelect || !tbody) {
+                return;
+            }
+
+            const allRows = Array.from(tbody.querySelectorAll('tr'));
+            const basePath = '{{ path('app_project_submissions', {'id': project.id}) }}';
+
+            const normalize = function (value) {
+                return (value || '').toString().trim().toLowerCase();
+            };
+
+            const updateCount = function (count) {
+                if (!countBadge) return;
+                countBadge.textContent = count + ' resultat' + (count > 1 ? 's' : '');
+            };
+
+            const updateQueryString = function (q, sort) {
+                const params = new URLSearchParams();
+                if (q) params.set('q', q);
+                if (sort) params.set('sort', sort);
+                const query = params.toString();
+                window.history.replaceState({}, '', query ? (basePath + '?' + query) : basePath);
+            };
+
+            const applyFilters = function () {
+                const query = normalize(searchInput.value);
+                const sort = sortSelect.value === 'ASC' ? 'ASC' : 'DESC';
+
+                const visibleRows = [];
+                allRows.forEach(function (row) {
+                    const haystack = normalize(row.getAttribute('data-search'));
+                    const match = !query || haystack.includes(query);
+                    row.classList.toggle('d-none', !match);
+                    if (match) {
+                        visibleRows.push(row);
+                    }
+                });
+
+                visibleRows.sort(function (a, b) {
+                    const aTs = parseInt(a.getAttribute('data-ts') || '0', 10);
+                    const bTs = parseInt(b.getAttribute('data-ts') || '0', 10);
+                    return sort === 'ASC' ? aTs - bTs : bTs - aTs;
+                });
+                visibleRows.forEach(function (row) {
+                    tbody.appendChild(row);
+                });
+
+                if (noMatch) {
+                    noMatch.classList.toggle('d-none', visibleRows.length !== 0);
+                }
+                updateCount(visibleRows.length);
+                updateQueryString(searchInput.value.trim(), sort);
+            };
+
+            let typingTimer = null;
+            searchInput.addEventListener('input', function () {
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(applyFilters, 180);
+            });
+
+            sortSelect.addEventListener('change', applyFilters);
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                applyFilters();
+            });
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    searchInput.value = '';
+                    sortSelect.value = 'DESC';
+                    applyFilters();
+                });
+            }
+
+            applyFilters();
+        });
+    </script>
+{% endblock %}
+
+

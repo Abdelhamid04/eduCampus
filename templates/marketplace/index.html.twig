@@ -1,0 +1,473 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Marketplace{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .mp-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #fff;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+            overflow: hidden;
+        }
+
+        .mp-card:hover {
+            transform: translateY(-3px);
+            border-color: #c7d2fe;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .mp-thumb {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background: #f8fafc;
+        }
+
+        .mp-badge {
+            border: 1px solid #dbeafe;
+            background: #eff6ff;
+            color: #1e3a8a;
+            border-radius: 999px;
+            padding: .22rem .55rem;
+            font-size: .72rem;
+            font-weight: 600;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Marketplace</span>
+                    <span class="ma-chip">{{ total|default(0) }} produit{{ (total|default(0)) > 1 ? 's' : '' }}</span>
+                    <span class="ma-chip">Page {{ current_page|default(1) }} / {{ pages|default(1) }}</span>
+                </div>
+                <h1 class="h2 mb-1">Catalogue etudiant</h1>
+                <p class="text-muted mb-0">Recherchez un produit, filtrez rapidement et ajoutez au panier.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary btn-sm" href="{{ path('app_marketplace_panier') }}">
+                    <i class="bi bi-cart3 me-1"></i>Mon panier
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {% if app.user %}
+        <section class="ma-card p-3 p-md-4 mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
+                <div>
+                    <h5 class="mb-1">Historique des commandes</h5>
+                    <p class="text-muted mb-0 small">Annulation possible pendant 30 minutes apres confirmation.</p>
+                </div>
+            </div>
+
+            {% if historique is defined and historique|length > 0 %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 ma-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Commande</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Statut</th>
+                                <th class="pe-3 text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in historique %}
+                                {% set c = row.commande %}
+                                <tr>
+                                    <td class="ps-3 fw-semibold">#{{ c.id }}</td>
+                                    <td>{{ c.dateCommande ? c.dateCommande|date('Y-m-d H:i') : '-' }}</td>
+                                    <td class="fw-semibold text-success">{{ c.total }} DT</td>
+                                    <td>
+                                        {% if row.can_cancel %}
+                                            <span class="mp-badge">Confirmee</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Verrouillee</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="pe-3 text-end">
+                                        {% if row.can_cancel %}
+                                            <form method="post" action="{{ path('app_commande_cancel', {'id': c.id}) }}" class="d-inline" onsubmit="return confirm('Annuler cette commande ?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ c.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Annuler ({{ row.remaining_minutes }} min)</button>
+                                            </form>
+                                        {% else %}
+                                            <span class="text-muted small">Delai depasse</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="ma-empty text-center py-4 px-3">
+                    <i class="bi bi-receipt fs-4 text-muted"></i>
+                    <p class="text-muted mb-0 mt-2">Aucune commande pour le moment.</p>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if recommendations is defined and recommendations|length > 0 %}
+        <section class="ma-card p-3 p-md-4 mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
+                <div>
+                    <h5 class="mb-1">Produits pour toi</h5>
+                    <p class="text-muted mb-0 small">Suggestions selon ton historique de commandes et profils similaires.</p>
+                    {% if recommendation_mode|default('V1') == 'V1'
+                        and recommendation_debug is defined
+                        and recommendation_debug
+                        and recommendation_debug != 'AI_RECO_ENABLED desactive.' %}
+                        <div class="small text-warning mt-1">
+                            <i class="bi bi-exclamation-triangle me-1"></i>{{ recommendation_debug }}
+                        </div>
+                    {% endif %}
+                </div>
+                {{ component('RecommendationModeBadge', { mode: recommendation_mode|default('V1') }) }}
+            </div>
+
+            <div class="row g-3">
+                {% for item in recommendations %}
+                    {% set p = item.produit %}
+                    {% set desc = p.description ? p.description|striptags : '' %}
+                    <div class="col-xl-4 col-lg-6">
+                        <article class="mp-card h-100 d-flex flex-column">
+                            {% if p.image %}
+                                <img src="{{ asset('uploads/' ~ p.image) }}" class="mp-thumb" alt="{{ p.nom }}">
+                            {% else %}
+                                <div class="mp-thumb d-flex align-items-center justify-content-center text-muted">Pas d image</div>
+                            {% endif %}
+
+                            <div class="p-3 d-flex flex-column h-100">
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    {% if p.type %}
+                                        <span class="mp-badge">{{ p.type }}</span>
+                                    {% endif %}
+                                    {% if p.categorie %}
+                                        <span class="mp-badge">{{ p.categorie }}</span>
+                                    {% endif %}
+                                    <span class="badge bg-info text-dark">Reco perso</span>
+                                    {% if item.source|default('V1') == 'AI' %}
+                                        <span class="badge bg-success">Source: AI</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Source: V1</span>
+                                    {% endif %}
+                                </div>
+
+                                <h6 class="mb-1">{{ p.nom }}</h6>
+                                <p class="small text-muted mb-2">
+                                    <span class="fw-semibold">Pourquoi recommande ?</span>
+                                    {{ item.reason }}
+                                </p>
+                                <p class="text-muted mb-3">{{ desc ? (desc|length > 90 ? desc|slice(0, 90) ~ '...' : desc) : 'Aucune description.' }}</p>
+
+                                <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
+                                    <div class="fw-semibold text-success">{{ p.prix }} DT</div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ path('app_marketplace_produit_show', {'id': p.id}) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye me-1"></i>Voir
+                                        </a>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-dark js-voice-product"
+                                            data-summary="{{ (voice_summaries[p.id]|default('Resume indisponible.'))|e('html_attr') }}"
+                                        >
+                                            <i class="bi bi-volume-up"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary js-voice-stop">
+                                            <i class="bi bi-stop-circle"></i>
+                                        </button>
+                                        <form method="post" action="{{ path('app_panier_toggle', {'id': p.id}) }}" class="d-inline js-panier-toggle">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('toggle_panier' ~ p.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-cart-plus me-1"></i>Panier
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="ma-card p-3 p-md-4 mb-4">
+        <form id="marketplace-filter-form" class="row g-2 align-items-end" method="get" action="{{ path('marketplace') }}">
+            <div class="col-12 col-lg-5">
+                <label for="mp-search" class="form-label small text-muted mb-1">Recherche</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input id="mp-search" name="search" type="search" class="form-control border-start-0" value="{{ search|default('') }}" placeholder="Nom ou description du produit">
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="mp-type" class="form-label small text-muted mb-1">Type</label>
+                <select id="mp-type" class="form-select" name="type">
+                    <option value="">Tous</option>
+                    {% for item_type in types|default([]) %}
+                        <option value="{{ item_type }}" {% if type_filter == item_type %}selected{% endif %}>{{ item_type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label for="mp-categorie" class="form-label small text-muted mb-1">Categorie</label>
+                <select id="mp-categorie" class="form-select" name="categorie">
+                    <option value="">Toutes</option>
+                    {% for category in categories|default([]) %}
+                        <option value="{{ category }}" {% if categorie_filter == category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="mp-sort" class="form-label small text-muted mb-1">Tri</label>
+                <select id="mp-sort" class="form-select" name="sort">
+                    <option value="recent" {% if sort_by == 'recent' %}selected{% endif %}>Recents</option>
+                    <option value="prix_asc" {% if sort_by == 'prix_asc' %}selected{% endif %}>Prix +</option>
+                    <option value="prix_desc" {% if sort_by == 'prix_desc' %}selected{% endif %}>Prix -</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <a class="btn btn-light border" href="{{ path('marketplace') }}">Reset</a>
+            </div>
+        </form>
+    </section>
+
+    {% if produits is defined and produits|length > 0 %}
+        <div class="row g-4">
+            {% for p in produits %}
+                {% set desc = p.description ? p.description|striptags : '' %}
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <article class="mp-card h-100 d-flex flex-column">
+                        {% if p.image %}
+                            <img src="{{ asset('uploads/' ~ p.image) }}" class="mp-thumb" alt="{{ p.nom }}">
+                        {% else %}
+                            <div class="mp-thumb d-flex align-items-center justify-content-center text-muted">Pas d image</div>
+                        {% endif %}
+
+                        <div class="p-3 p-md-4 d-flex flex-column h-100">
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                {% if p.type %}
+                                    <span class="mp-badge">{{ p.type }}</span>
+                                {% endif %}
+                                {% if p.categorie %}
+                                    <span class="mp-badge">{{ p.categorie }}</span>
+                                {% endif %}
+                                {% set stock = p.stock is not null ? p.stock : 0 %}
+                                {% if stock <= 0 %}
+                                    <span class="badge bg-danger">Epuisee</span>
+                                {% elseif stock < 5 %}
+                                    <span class="badge bg-warning text-dark">Reste {{ stock }} article{{ stock > 1 ? 's' : '' }}</span>
+                                {% else %}
+                                    <span class="badge bg-success">En stock ({{ stock }})</span>
+                                {% endif %}
+                            </div>
+
+                            <h5 class="mb-1">{{ p.nom }}</h5>
+                            <p class="text-muted mb-3">{{ desc ? (desc|length > 110 ? desc|slice(0, 110) ~ '...' : desc) : 'Aucune description.' }}</p>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
+                                <div class="fw-semibold text-success">{{ p.prix }} DT</div>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ path('app_marketplace_produit_show', {'id': p.id}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye me-1"></i>Voir
+                                    </a>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-dark js-voice-product"
+                                        data-summary="{{ (voice_summaries[p.id]|default('Resume indisponible.'))|e('html_attr') }}"
+                                    >
+                                        <i class="bi bi-volume-up"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary js-voice-stop">
+                                        <i class="bi bi-stop-circle"></i>
+                                    </button>
+                                    <form method="post" action="{{ path('app_panier_toggle', {'id': p.id}) }}" class="d-inline js-panier-toggle">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('toggle_panier' ~ p.id) }}">
+                                        {% if stock <= 0 %}
+                                            <button type="button" class="btn btn-sm btn-secondary" disabled>
+                                                <i class="bi bi-x-circle me-1"></i>Epuisee
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-cart-plus me-1"></i>Panier
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="ma-empty text-center py-5 px-3">
+            <i class="bi bi-bag-x fs-2 text-muted"></i>
+            <h5 class="mt-2 mb-1">Aucun produit disponible</h5>
+            <p class="text-muted mb-0">Essayez de modifier les filtres.</p>
+        </div>
+    {% endif %}
+
+    {% if pages is defined and pages > 1 %}
+        <nav class="mt-4 d-flex justify-content-center" aria-label="Pagination">
+            <ul class="pagination pagination-lg mb-0">
+                <li class="page-item {% if current_page <= 1 %}disabled{% endif %}">
+                    {% if current_page > 1 %}
+                        <a class="page-link" href="{{ path('marketplace', {
+                            search: search,
+                            categorie: categorie_filter,
+                            type: type_filter,
+                            sort: sort_by,
+                            page: current_page - 1
+                        }) }}"><i class="bi bi-chevron-left"></i></a>
+                    {% else %}
+                        <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                    {% endif %}
+                </li>
+
+                {% set start_page = max(1, current_page - 2) %}
+                {% set end_page = min(pages, current_page + 2) %}
+
+                {% if start_page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ path('marketplace', {
+                            search: search,
+                            categorie: categorie_filter,
+                            type: type_filter,
+                            sort: sort_by,
+                            page: 1
+                        }) }}">1</a>
+                    </li>
+                    {% if start_page > 2 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endif %}
+
+                {% for page_num in start_page..end_page %}
+                    {% if page_num == current_page %}
+                        <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ path('marketplace', {
+                                search: search,
+                                categorie: categorie_filter,
+                                type: type_filter,
+                                sort: sort_by,
+                                page: page_num
+                            }) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if end_page < pages %}
+                    {% if end_page < pages - 1 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ path('marketplace', {
+                            search: search,
+                            categorie: categorie_filter,
+                            type: type_filter,
+                            sort: sort_by,
+                            page: pages
+                        }) }}">{{ pages }}</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item {% if current_page >= pages %}disabled{% endif %}">
+                    {% if current_page < pages %}
+                        <a class="page-link" href="{{ path('marketplace', {
+                            search: search,
+                            categorie: categorie_filter,
+                            type: type_filter,
+                            sort: sort_by,
+                            page: current_page + 1
+                        }) }}"><i class="bi bi-chevron-right"></i></a>
+                    {% else %}
+                        <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                    {% endif %}
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('marketplace-filter-form');
+            if (!form) return;
+
+            const searchInput = form.querySelector('#mp-search');
+            const typeSelect = form.querySelector('#mp-type');
+            const categorySelect = form.querySelector('#mp-categorie');
+            const sortSelect = form.querySelector('#mp-sort');
+
+            let timer = null;
+            const submitNow = function () { form.requestSubmit(); };
+            const debounceSubmit = function () {
+                clearTimeout(timer);
+                timer = setTimeout(submitNow, 220);
+            };
+
+            if (searchInput) searchInput.addEventListener('input', debounceSubmit);
+            if (typeSelect) typeSelect.addEventListener('change', submitNow);
+            if (categorySelect) categorySelect.addEventListener('change', submitNow);
+            if (sortSelect) sortSelect.addEventListener('change', submitNow);
+
+            const voiceButtons = document.querySelectorAll('.js-voice-product');
+            const safeSpeak = function (text) {
+                if (!('speechSynthesis' in window)) {
+                    alert('Lecture vocale non supportee sur ce navigateur.');
+                    return;
+                }
+                if (!text || text.trim().length < 3) {
+                    alert('Resume vocal indisponible pour ce produit.');
+                    return;
+                }
+
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'fr-FR';
+                utterance.rate = 1;
+                utterance.pitch = 1;
+
+                // Some browsers need a short delay after cancel() before speaking.
+                setTimeout(function () {
+                    window.speechSynthesis.speak(utterance);
+                }, 120);
+            };
+
+            voiceButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const summary = btn.getAttribute('data-summary') || '';
+                    safeSpeak(summary);
+                });
+            });
+
+            const stopButtons = document.querySelectorAll('.js-voice-stop');
+            stopButtons.forEach(function (stopBtn) {
+                stopBtn.addEventListener('click', function () {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

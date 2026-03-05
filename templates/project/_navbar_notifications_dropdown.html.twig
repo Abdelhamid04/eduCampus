@@ -1,0 +1,49 @@
+<li class="nav-item ms-2 ms-md-3 dropdown">
+    <a class="btn btn-light btn-round mb-0 position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+        <i class="bi bi-bell fa-fw"></i>
+        {% if unread_count > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">+{{ unread_count }}</span>
+            <span class="notif-badge animation-blink"></span>
+        {% endif %}
+    </a>
+
+    <div class="dropdown-menu dropdown-animation dropdown-menu-end dropdown-menu-size-md p-0 shadow-lg border-0">
+        <div class="card bg-transparent">
+            <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0">
+                    Notifications projets
+                    {% if unread_count > 0 %}
+                        <span class="badge bg-danger bg-opacity-10 text-danger ms-2">+{{ unread_count }} new</span>
+                    {% endif %}
+                </h6>
+                <a class="small" href="{{ path('app_project_notifications_read') }}">Marquer lu</a>
+            </div>
+            <div class="card-body p-0">
+                {% if submissions is empty %}
+                    <div class="p-3 small text-muted">Aucune nouvelle soumission.</div>
+                {% else %}
+                    <ul class="list-group list-unstyled list-group-flush">
+                        {% for s in submissions %}
+                            {% set student = s.student %}
+                            {% set email = student and student.email ? student.email : 'Utilisateur supprime' %}
+                            <li>
+                                <a href="{{ s.project ? path('app_project_submissions', {'id': s.project.id}) : path('app_project_index') }}" class="list-group-item-action border-0 border-bottom d-flex p-3">
+                                    <div class="me-3">
+                                        <span class="btn btn-sm btn-light rounded-circle">
+                                            <i class="bi bi-file-earmark-check"></i>
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="small text-body-emphasis"><strong>{{ email }}</strong> a soumis un rendu</div>
+                                        <div class="small text-muted">{{ s.project ? s.project.title : 'Projet supprime' }}</div>
+                                        <small class="text-muted">{{ s.submittedAt ? s.submittedAt|date('d/m/Y H:i') : '-' }}</small>
+                                    </div>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</li>

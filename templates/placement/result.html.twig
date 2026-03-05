@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Placement result{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Page title -->
+            <div class="text-center mb-4">
+                <h1 class="fw-bold">Résultat du test de niveau</h1>
+                <p class="text-muted">Voici votre performance globale et par langue</p>
+            </div>
+
+            {% if message is defined %}
+                <div class="alert alert-success text-center shadow-sm">
+                    {{ message }}
+                </div>
+            {% endif %}
+
+            <!-- Global score -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-3">Score global</h5>
+
+                    <div class="display-4 fw-bold text-primary mb-3">
+                        {{ result.overall_percent }}%
+                    </div>
+
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-primary"
+                             role="progressbar"
+                             style="width: {{ result.overall_percent }}%;"
+                             aria-valuenow="{{ result.overall_percent }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Per language results -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Résultats par langue</h5>
+
+                    {% for lang, info in result.languages %}
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong>{{ lang|capitalize }}</strong>
+                                <span class="badge bg-secondary">
+                                    Niveau {{ info.level }}
+                                </span>
+                            </div>
+
+                            <div class="progress" style="height: 14px;">
+                                <div class="progress-bar bg-success"
+                                     role="progressbar"
+                                     style="width: {{ info.percent }}%;"
+                                     aria-valuenow="{{ info.percent }}"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+
+                            <small class="text-muted">
+                                Score : {{ info.percent }}%
+                            </small>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex justify-content-center">
+                <a href="{{ path('home') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-house-door me-2"></i>
+                    Retour à l'accueil
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

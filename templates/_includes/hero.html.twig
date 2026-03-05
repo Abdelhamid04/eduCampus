@@ -1,0 +1,42 @@
+<section class="position-relative overflow-hidden pt-5 pt-lg-3 hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 col-xl-6 position-relative z-index-1 text-center text-lg-start mb-5 mb-sm-0">
+                <h1 class="mb-0 display-6">{{ title|default('Titre') }}</h1>
+                {% if subtitle is defined %}
+                    <p class="my-4 lead text-muted">{{ subtitle|raw }}</p>
+                {% endif %}
+
+                {% if meta is defined %}
+                    <ul class="list-inline position-relative mb-4">
+                        {% for item in meta %}
+                            <li class="list-inline-item me-2"> <i class="bi bi-patch-check-fill h6 me-1"></i>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if actions is defined %}
+                    <div class="d-sm-flex align-items-center">
+                        {% for a in actions %}
+                            <a href="{{ a.href }}" class="{{ a.class|default('btn btn-lg btn-primary') }}">{{ a.label }}</a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-5 col-xl-6 text-center position-relative">
+                {% if icons is defined %}
+                    {% for icon in icons %}
+                        <div class="p-2 bg-white shadow rounded-3 position-absolute {{ icon.position }}">
+                            <img src="{{ asset(icon.src) }}" alt="Icon">
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if image is defined %}
+                    <img src="{{ asset(image) }}" alt="illustration" class="img-fluid rounded shadow hero-image">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,113 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Soumettre projet{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+{% set isSubmissionEdit = app.request.attributes.get('_route') == 'app_project_submission_edit' %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Soumission</span>
+                    <span class="ma-chip">Projet #{{ project.id }}</span>
+                </div>
+                <h1 class="h2 mb-1">{{ isSubmissionEdit ? 'Modifier votre soumission' : 'Envoyer votre rendu' }}</h1>
+                <p class="text-muted mb-0">Projet: <span class="fw-semibold text-dark">{{ project.title }}</span></p>
+            </div>
+            <a href="{{ path('app_project_show', {'id': project.id}) }}" class="btn btn-light border">
+                <i class="bi bi-arrow-left me-1"></i>Retour projet
+            </a>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <article class="ma-card p-3 p-md-4">
+                {{ form_start(form, {'attr': {'enctype': 'multipart/form-data', 'novalidate': 'novalidate'}}) }}
+                {{ form_errors(form) }}
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        {{ form_label(form.textResponse, 'Reponse textuelle', {'label_attr': {'class': 'form-label mb-0'}}) }}
+                        <small id="text-count" class="text-muted">0 caractere</small>
+                    </div>
+                    {{ form_widget(form.textResponse, {'attr': {
+                        'class':'form-control',
+                        'rows': 7,
+                        'placeholder': 'Expliquez votre travail, vos choix techniques et ce que vous avez realise.'
+                    }}) }}
+                    {{ form_errors(form.textResponse) }}
+                </div>
+
+                <div class="mb-3 ma-kpi">
+                    {{ form_label(form.cahier, 'Cahier des charges', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.cahier, {'attr': {'class':'form-control', 'data-file-name-target': '#cahier-name'}}) }}
+                    {{ form_errors(form.cahier) }}
+                    <small id="cahier-name" class="text-muted d-block mt-2">Aucun fichier selectionne</small>
+                </div>
+
+                <div class="mb-3 ma-kpi">
+                    {{ form_label(form.dossier, 'Dossier de rendu', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.dossier, {'attr': {'class':'form-control', 'data-file-name-target': '#dossier-name'}}) }}
+                    {{ form_errors(form.dossier) }}
+                    <small id="dossier-name" class="text-muted d-block mt-2">Aucun fichier selectionne</small>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi {{ isSubmissionEdit ? 'bi-check2-circle' : 'bi-send' }} me-1"></i>{{ isSubmissionEdit ? 'Mettre a jour la soumission' : 'Envoyer la soumission' }}
+                    </button>
+                    <a href="{{ path('app_project_show', {'id': project.id}) }}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+                {{ form_end(form) }}
+            </article>
+        </div>
+
+        <div class="col-lg-4">
+            <aside class="ma-card p-3 p-md-4">
+                <h5 class="mb-3">Checklist rapide</h5>
+                <ul class="mb-0 ps-3 text-muted">
+                    <li>Verifier que les fichiers sont finaux.</li>
+                    <li>Ajouter un texte clair et structure.</li>
+                    <li>Respecter la deadline du projet.</li>
+                    <li>Conserver une copie locale.</li>
+                </ul>
+            </aside>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var textArea = document.getElementById('{{ form.textResponse.vars.id }}');
+            var textCount = document.getElementById('text-count');
+            if (textArea && textCount) {
+                var refreshCount = function () {
+                    var len = (textArea.value || '').length;
+                    textCount.textContent = len + (len > 1 ? ' caracteres' : ' caractere');
+                };
+                textArea.addEventListener('input', refreshCount);
+                refreshCount();
+            }
+
+            var fileInputs = document.querySelectorAll('input[type="file"][data-file-name-target]');
+            fileInputs.forEach(function (input) {
+                var target = document.querySelector(input.getAttribute('data-file-name-target'));
+                if (!target) return;
+                input.addEventListener('change', function () {
+                    var name = (input.files && input.files[0]) ? input.files[0].name : 'Aucun fichier selectionne';
+                    target.textContent = name;
+                });
+            });
+        });
+    </script>
+{% endblock %}

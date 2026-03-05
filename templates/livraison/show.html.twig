@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Livraison{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-start gap-3 position-relative">
+                <div>
+                    <h1 class="h2 mb-1">Livraison #{{ livraison.id }}</h1>
+                    <p class="text-muted mb-0">Fiche detaillee de la livraison.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('app_livraison_edit', {'id': livraison.id}) }}" class="btn btn-outline-primary">Modifier</a>
+                    <a href="{{ path('app_livraison_index') }}" class="btn btn-light border">Retour liste</a>
+                </div>
+            </div>
+        </section>
+
+        <article class="ma-card p-3 p-md-4 mb-4">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <div class="ma-kpi">
+                        <div class="small text-muted">ID</div>
+                        <div class="h6 mb-0">#{{ livraison.id }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="ma-kpi">
+                        <div class="small text-muted">Adresse</div>
+                        <div class="h6 mb-0">{{ livraison.adresse }}</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="ma-kpi">
+                        <div class="small text-muted">Ville</div>
+                        <div class="h6 mb-0">{{ livraison.ville }}</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="ma-kpi">
+                        <div class="small text-muted">Telephone</div>
+                        <div class="h6 mb-0">{{ livraison.phoneNumber ?: '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="ma-kpi">
+                        <div class="small text-muted">Date</div>
+                        <div class="h6 mb-0">{{ livraison.dateLivraison ? livraison.dateLivraison|date('Y-m-d H:i:s') : '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="ma-kpi">
+                        <div class="small text-muted">Statut</div>
+                        <div class="h6 mb-0">{{ livraison.statusLivraison }}</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="ma-kpi">
+                        <div class="small text-muted">Tracking</div>
+                        <div class="h6 mb-0">{{ livraison.trackingNumber ?: '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="ma-kpi">
+                        <div class="small text-muted">Creee le</div>
+                        <div class="h6 mb-0">{{ livraison.createdAt ? livraison.createdAt|date('Y-m-d H:i') : '-' }}</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="ma-card p-3 p-md-4 border-danger">
+            <h6 class="text-danger mb-2">Zone sensible</h6>
+            <p class="text-muted mb-3">La suppression est definitive.</p>
+            {{ include('livraison/_delete_form.html.twig') }}
+        </article>
+    </div>
+{% endblock %}

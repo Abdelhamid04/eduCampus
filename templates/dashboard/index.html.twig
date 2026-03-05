@@ -1,0 +1,517 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Dashboard - Smart Campus{% endblock %}
+
+{% block body %}
+    <style>
+        :root {
+            --ink: #0f172a;
+            --ash: #6b7280;
+            --cloud: #f8fafc;
+            --panel: #ffffff;
+            --emerald: #1f8a70;
+            --ocean: #1d4ed8;
+            --sun: #f59e0b;
+            --rose: #e11d48;
+            --stone: #0f766e;
+            --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+        }
+
+        .admin-wrap {
+            background:
+                radial-gradient(900px 500px at 10% -20%, #dff7f0 0%, transparent 60%),
+                radial-gradient(900px 500px at 110% 0%, #fde8d7 0%, transparent 55%),
+                var(--cloud);
+            min-height: 100vh;
+            padding: 28px 0 72px;
+        }
+
+        .admin-header {
+            background: linear-gradient(140deg, #0f172a 0%, #1e293b 45%, #0b3b5a 100%);
+            color: #f8fafc;
+            border-radius: 28px;
+            padding: 34px;
+            box-shadow: var(--shadow);
+        }
+
+        .admin-header h1 {
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .admin-header .subtitle {
+            color: #cbd5f5;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .stat-tile {
+            background: var(--panel);
+            border-radius: 20px;
+            padding: 18px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-tile .label {
+            font-size: 0.85rem;
+            color: var(--ash);
+        }
+
+        .stat-tile .value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .stat-tile .bar {
+            height: 4px;
+            border-radius: 999px;
+            margin-top: 10px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .stat-tile .bar span {
+            display: block;
+            height: 100%;
+        }
+
+        .manage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .manage-card {
+            background: var(--panel);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 170px;
+        }
+
+        .manage-card h6 {
+            margin: 0;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .manage-card p {
+            margin: 0;
+            color: var(--ash);
+            font-size: 0.92rem;
+        }
+
+        .manage-card .actions {
+            margin-top: auto;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .admin-section {
+            margin-top: 34px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border-radius: 22px;
+            padding: 22px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: var(--shadow);
+        }
+
+        .panel h5 {
+            margin-bottom: 16px;
+        }
+
+        .badge-soft {
+            background: #e7f6f2;
+            color: #0f766e;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 999px;
+        }
+
+        .table thead th {
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+    </style>
+
+    <div class="admin-wrap">
+        <div class="container">
+            <div class="admin-header">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div>
+                        <h1 class="mb-2">Admin Dashboard</h1>
+                        <p class="subtitle mb-0">Gestion centrale de toutes les sections du projet.</p>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="{{ path('home') }}">
+                    <i class="fas fa-graduation-cap"></i> Smart Campus
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-link" href="{{ path('marketplace') }}">Marketplace</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-link" href="{{ path('app_project_index') }}">Projet</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-link" href="{{ path('app_admin_event_index') }}">Ã‰vÃ©nements</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-link" href="{{ path('app_cours_index') }}">Cours</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_logout') }}">
+                                <i class="fas fa-sign-out-alt"></i> DÃ©connexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    <div class="container-fluid mt-5">
+        <h1 class="display-4 mb-5">ðŸ“Š Gestion Cours</h1>
+
+    <!-- Statistiques -->
+    <div class="row mb-5">
+        {% set stats_cards = [
+            {'label': 'Cours', 'count': stats.cours_count, 'icon': 'ðŸ“š', 'color': 'primary', 'path': 'app_cours_index'}
+        ] %}
+
+        {% for card in stats_cards %}
+            <div class="col-md-3 mb-3">
+                <div class="card bg-{{ card.color }} text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ card.icon }} {{ card.label }}</h5>
+                        <p class="card-text fs-3">{{ card.count }}</p>
+                        <a href="{{ path(card.path) }}" class="btn btn-light btn-sm">GÃ©rer</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 mb-3">
+                <div class="card bg-secondary text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">ðŸ“ Projets</h5>
+                        <p class="card-text fs-3">{{ stats.projects_count ?: 0 }}</p>
+                        <a href="{{ path('app_project_index') }}" class="btn btn-light btn-sm">GÃ©rer</a>
+                    </div>
+                    <div class="quick-actions">
+                        <a href="{{ path('app_cours_new') }}" class="btn btn-light">Ajouter cours</a>
+                        <a href="{{ path('app_produit_new') }}" class="btn btn-outline-light">Ajouter produit</a>
+                        <a href="{{ path('app_commande_index') }}" class="btn btn-outline-light">Commandes</a>
+                    </div>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-tile">
+                        <div class="label">Cours</div>
+                        <div class="value">{{ stats.cours_count }}</div>
+                        <div class="bar"><span style="width: 70%; background: var(--emerald);"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">Chapitres</div>
+                        <div class="value">{{ stats.chapitres_count }}</div>
+                        <div class="bar"><span style="width: 60%; background: var(--ocean);"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">TD</div>
+                        <div class="value">{{ stats.tds_count }}</div>
+                        <div class="bar"><span style="width: 52%; background: var(--sun);"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">Quiz</div>
+                        <div class="value">{{ stats.quizzes_count }}</div>
+                        <div class="bar"><span style="width: 64%; background: var(--rose);"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">Videos</div>
+                        <div class="value">{{ stats.videos_count }}</div>
+                        <div class="bar"><span style="width: 58%; background: #0ea5e9;"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">Produits</div>
+                        <div class="value">{{ stats.produits_count }}</div>
+                        <div class="bar"><span style="width: 66%; background: var(--stone);"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">Commandes</div>
+                        <div class="value">{{ stats.commandes_count }}</div>
+                        <div class="bar"><span style="width: 62%; background: #22c55e;"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">Livraisons</div>
+                        <div class="value">{{ stats.livraisons_count }}</div>
+                        <div class="bar"><span style="width: 50%; background: #f97316;"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">Paniers</div>
+                        <div class="value">{{ stats.paniers_count }}</div>
+                        <div class="bar"><span style="width: 45%; background: #0f766e;"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">Tentatives quiz</div>
+                        <div class="value">{{ stats.quiz_attempts_count }}</div>
+                        <div class="bar"><span style="width: 42%; background: #f43f5e;"></span></div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="label">Utilisateurs</div>
+                        <div class="value">{{ stats.users_count }}</div>
+                        <div class="bar"><span style="width: 55%; background: #6366f1;"></span></div>
+                    </div>
+                </div>
+            </div>
+
+        {% endfor %}
+        </div>
+
+        <!-- Tous les Cours -->
+        <!-- Tous les Projets -->
+        <div class="card mb-5">
+            <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">ðŸ“ Tous les Projets</h5>
+                <a href="{{ path('app_project_new') }}" class="btn btn-light btn-sm">+ Nouveau</a>
+            </div>
+            <div class="card-body">
+                {% if projects is not defined or projects|length == 0 %}
+                    <p class="text-muted">Aucun projet trouvÃ©.</p>
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Titre</th>
+                                    <th>Deadline</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in projects[:5] %}
+                                    <tr>
+                                        <td>{{ p.id }}</td>
+                                        <td><strong>{{ p.title }}</strong></td>
+                                        <td>{{ p.deadline ? p.deadline|date('Y-m-d') : '-' }}</td>
+                                        <td>
+                                            <a href="{{ path('app_project_show', {'id': p.id}) }}" class="btn btn-xs btn-info">Voir</a>
+                                            <a href="{{ path('app_project_edit', {'id': p.id}) }}" class="btn btn-xs btn-warning">Ã‰diter</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if projects|length > 5 %}
+                        <p class="text-center mt-2"><a href="{{ path('app_project_index') }}" class="btn btn-outline-secondary btn-sm">Voir tous ({{ projects|length }})</a></p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-5">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">ðŸ“š Tous les Cours</h5>
+                <a href="{{ path('app_cours_new') }}" class="btn btn-light btn-sm">+ Nouveau</a>
+            </div>
+            <div class="card-body">
+                {% if cours|length == 0 %}
+                    <p class="text-muted">Aucun cours trouvÃ©.</p>
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Titre</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for c in cours[:5] %}
+                                    <tr>
+                                        <td>{{ c.id }}</td>
+                                        <td><strong>{{ c.titre }}</strong></td>
+                                        <td class="text-truncate" style="max-width: 200px;">{{ c.description[:50] }}{% if c.description|length > 50 %}...{% endif %}</td>
+                                        <td>
+                                            <a href="{{ path('app_cours_show', {'id': c.id}) }}" class="btn btn-xs btn-info">Voir</a>
+                                            <a href="{{ path('app_cours_edit', {'id': c.id}) }}" class="btn btn-xs btn-warning">Ã‰diter</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="manage-card">
+                        <h6>Chapitres</h6>
+                        <p>Structure et progression.</p>
+                        <div class="actions">
+                            <a href="{{ path('app_chapitre_index') }}" class="btn btn-sm btn-success">Liste</a>
+                            <a href="{{ path('app_chapitre_new') }}" class="btn btn-sm btn-outline-success">Nouveau</a>
+                        </div>
+                    </div>
+                    <div class="manage-card">
+                        <h6>TD</h6>
+                        <p>Gestion des TD et fichiers.</p>
+                        <div class="actions">
+                            <a href="{{ path('app_td_index') }}" class="btn btn-sm btn-info">Liste</a>
+                            <a href="{{ path('app_td_new') }}" class="btn btn-sm btn-outline-info">Nouveau</a>
+                        </div>
+                    </div>
+                    <div class="manage-card">
+                        <h6>Quiz</h6>
+                        <p>Questions, scores, activations.</p>
+                        <div class="actions">
+                            <a href="{{ path('app_quiz_index') }}" class="btn btn-sm btn-warning">Liste</a>
+                            <a href="{{ path('app_quiz_new') }}" class="btn btn-sm btn-outline-warning">Nouveau</a>
+                        </div>
+                    </div>
+                    <div class="manage-card">
+                        <h6>Videos</h6>
+                        <p>Gestion des supports video.</p>
+                        <div class="actions">
+                            <a href="{{ path('app_video_index') }}" class="btn btn-sm btn-danger">Liste</a>
+                            <a href="{{ path('app_video_new') }}" class="btn btn-sm btn-outline-danger">Nouveau</a>
+                        </div>
+                    </div>
+                    <div class="manage-card">
+                        <h6>Produits</h6>
+                        <p>Catalogue marketplace.</p>
+                        <div class="actions">
+                            <a href="{{ path('app_produit_index') }}" class="btn btn-sm btn-dark">Liste</a>
+                            <a href="{{ path('app_produit_new') }}" class="btn btn-sm btn-outline-dark">Nouveau</a>
+                        </div>
+                    </div>
+                    <div class="manage-card">
+                        <h6>Commandes</h6>
+                        <p>Suivi des achats et totaux.</p>
+                        <div class="actions">
+                            <a href="{{ path('app_commande_index') }}" class="btn btn-sm btn-success">Liste</a>
+                        </div>
+                    </div>
+                    <div class="manage-card">
+                        <h6>Livraisons</h6>
+                        <p>Etat et planification.</p>
+                        <div class="actions">
+                            <a href="{{ path('app_livraison_index') }}" class="btn btn-sm btn-outline-secondary">Liste</a>
+                        </div>
+                    </div>
+                    <div class="manage-card">
+                        <h6>Tentatives quiz</h6>
+                        <p>Suivi des essais et resultats.</p>
+                        <div class="actions">
+                            <a href="{{ path('app_quiz_attempt_index') }}" class="btn btn-sm btn-outline-info">Liste</a>
+                        </div>
+                    </div>
+                    <div class="manage-card">
+                        <h6>Stats produits</h6>
+                        <p>Vue analytique des produits.</p>
+                        <div class="actions">
+                            <a href="{{ path('app_stats_produits') }}" class="btn btn-sm btn-outline-dark">Voir</a>
+                        </div>
+                    </div>
+                {% endif %}
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="panel">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <h5 class="mb-0">Dernieres commandes</h5>
+                                <a href="{{ path('app_commande_index') }}" class="btn btn-sm btn-outline-secondary">Voir tout</a>
+                            </div>
+                            {% if latest_commandes|length == 0 %}
+                                <p class="text-muted mb-0">Aucune commande pour le moment.</p>
+                            {% else %}
+                                <div class="table-responsive">
+                                    <table class="table align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Total</th>
+                                                <th>Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for commande in latest_commandes %}
+                                                <tr>
+                                                    <td>#{{ commande.id }}</td>
+                                                    <td>{{ commande.total }}</td>
+                                                    <td>{{ commande.dateCommande ? commande.dateCommande|date('Y-m-d H:i') : '-' }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="panel">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <h5 class="mb-0">Nouveaux produits</h5>
+                                <a href="{{ path('app_produit_index') }}" class="btn btn-sm btn-outline-secondary">Voir tout</a>
+                            </div>
+                            {% if latest_produits|length == 0 %}
+                                <p class="text-muted mb-0">Aucun produit pour le moment.</p>
+                            {% else %}
+                                <div class="d-grid gap-2">
+                                    {% for produit in latest_produits %}
+                                        <div class="d-flex align-items-center justify-content-between border rounded-3 p-2">
+                                            <div>
+                                                <div class="fw-semibold">{{ produit.nom }}</div>
+                                                <small class="text-muted">ID #{{ produit.id }}</small>
+                                            </div>
+                                            <span class="badge text-bg-light">{{ produit.prix }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .btn-xs {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+        .card {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+    </style>
+</div>
+
+
+{% endblock %}

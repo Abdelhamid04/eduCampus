@@ -1,0 +1,20 @@
+{% block form_row %}
+    {% set existing = form.vars.attr.class|default('') %}
+    {% set class = (existing ~ ' ' ~ (not form.vars.valid ? 'is-invalid' : ''))|trim %}
+    <div class="mb-3{% if not form.vars.valid %} has-error{% endif %}">
+        {{ form_label(form) }}
+        {{ form_widget(form, { attr: form.vars.attr|merge({ class: class }) }) }}
+        {{ form_errors(form) }}
+        {{ form_help(form) }}
+    </div>
+{% endblock %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <div class="invalid-feedback d-block">
+            {% for error in errors %}
+                <div>{{ error.message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

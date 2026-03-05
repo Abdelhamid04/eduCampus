@@ -1,0 +1,115 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Video{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <h1>Modifier la video explicative</h1>
+
+        {{ include('video_explicative/_form.html.twig', {'form': form, 'is_edit': true}) }}
+
+        <a href="{{ path('app_video_index') }}" class="btn btn-secondary mt-3">Retour a la liste</a>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (function () {
+            const form = document.getElementById('video-form');
+            if (!form || form.dataset.validationBound === '1') {
+                return;
+            }
+            form.dataset.validationBound = '1';
+
+            const fields = {
+                titre: document.getElementById('{{ form.titre.vars.id }}'),
+                urlVideo: document.getElementById('{{ form.urlVideo.vars.id }}'),
+                videoFileUpload: document.getElementById('{{ form.videoFileUpload.vars.id }}'),
+                description: document.getElementById('{{ form.description.vars.id }}'),
+                cours: document.getElementById('{{ form.cours.vars.id }}'),
+                chapitre: document.getElementById('{{ form.chapitre.vars.id }}')
+            };
+
+            const hasExistingFile = {{ form.vars.data and form.vars.data.videoFile ? 'true' : 'false' }};
+            const hasExistingUrl = {{ form.vars.data and form.vars.data.urlVideo ? 'true' : 'false' }};
+
+            function clearError(input) {
+                if (!input) return;
+                input.classList.remove('is-invalid');
+                const container = input.closest('.mb-3') || input.closest('.col-md-6') || input.parentElement;
+                if (!container) return;
+                const oldMessage = container.querySelector('.js-invalid-feedback');
+                if (oldMessage) oldMessage.remove();
+            }
+
+            function showError(input, message) {
+                if (!input) return;
+                clearError(input);
+                input.classList.add('is-invalid');
+                const container = input.closest('.mb-3') || input.closest('.col-md-6') || input.parentElement;
+                if (!container) return;
+                const feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback d-block js-invalid-feedback';
+                feedback.textContent = message;
+                container.appendChild(feedback);
+            }
+
+            function isValidUrl(value) {
+                try {
+                    const u = new URL(value);
+                    return u.protocol === 'http:' || u.protocol === 'https:';
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            form.addEventListener('submit', function (event) {
+                Object.values(fields).forEach(clearError);
+
+                let firstInvalid = null;
+
+                const titre = (fields.titre?.value || '').trim();
+                if (titre.length < 3) {
+                    showError(fields.titre, 'Le titre doit contenir au moins 3 caracteres.');
+                    firstInvalid = firstInvalid || fields.titre;
+                }
+
+                const urlVideo = (fields.urlVideo?.value || '').trim();
+                const hasFile = !!(fields.videoFileUpload?.files && fields.videoFileUpload.files.length > 0);
+                const hasAnySource = urlVideo.length > 0 || hasFile || hasExistingFile || hasExistingUrl;
+
+                if (!hasAnySource) {
+                    showError(fields.urlVideo, 'Fournissez une URL video ou un fichier video.');
+                    firstInvalid = firstInvalid || fields.urlVideo;
+                } else if (urlVideo && !isValidUrl(urlVideo)) {
+                    showError(fields.urlVideo, 'Veuillez saisir une URL valide (http/https).');
+                    firstInvalid = firstInvalid || fields.urlVideo;
+                }
+
+                const description = (fields.description?.value || '').trim();
+                if (description.length < 10) {
+                    showError(fields.description, 'La description doit contenir au moins 10 caracteres.');
+                    firstInvalid = firstInvalid || fields.description;
+                }
+
+                const cours = (fields.cours?.value || '').trim();
+                if (!cours) {
+                    showError(fields.cours, 'Veuillez selectionner un cours.');
+                    firstInvalid = firstInvalid || fields.cours;
+                }
+
+                const chapitre = (fields.chapitre?.value || '').trim();
+                if (!chapitre) {
+                    showError(fields.chapitre, 'Veuillez selectionner un chapitre.');
+                    firstInvalid = firstInvalid || fields.chapitre;
+                }
+
+                if (firstInvalid) {
+                    event.preventDefault();
+                    firstInvalid.focus();
+                }
+            });
+        })();
+    </script>
+{% endblock %}

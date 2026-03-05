@@ -1,0 +1,169 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Teachers
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	{% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+	<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+		<section class="ma-hero mb-4">
+			<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+				<div>
+					<div class="d-flex flex-wrap gap-2 mb-2">
+						<span class="ma-chip">Admin users</span>
+						<span id="teachers-count-badge" class="ma-chip">
+							{{ totalTeachers }}
+							teacher{{ totalTeachers > 1 ? 's' : '' }}
+						</span>
+					</div>
+					<h1 class="h2 mb-1">Liste des teachers</h1>
+					<p class="text-muted mb-0">Consultez et gerez les comptes enseignants.</p>
+				</div>
+				<div class="d-flex flex-wrap gap-2">
+					<a href="{{ path('admin_user_new') }}" class="btn btn-primary btn-sm">
+						<i class="bi bi-plus-lg me-1"></i>Nouvel utilisateur
+					</a>
+					<a href="{{ path('admin_student_list') }}" class="btn btn-outline-primary btn-sm">Students</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="ma-card p-3 p-md-4 mb-4">
+			<form method="get" action="{{ path('admin_teacher_list') }}">
+				<div class="input-group">
+					<span class="input-group-text bg-light border-end-0">
+						<i class="fas fa-search text-muted"></i>
+					</span>
+					<input type="search" name="search" value="{{ search }}" class="form-control border-start-0" placeholder="Rechercher par nom ou email">
+					<button class="btn btn-primary" type="submit">
+						Search
+					</button>
+				</div>
+			</form>
+		</section>
+		<section class="ma-card overflow-hidden">
+			<div class="table-responsive">
+				<table class="table align-middle mb-0 ma-table">
+					<thead class="table-light">
+						<tr>
+							<th class="ps-3">Nom</th>
+							<th>Email</th>
+							<th>Roles</th>
+							<th class="pe-3 text-end">Actions</th>
+						</tr>
+					</thead>
+					<tbody id="teachers-tbody">
+						{% for user in teachers %}
+							{% set displayName = user.name|default('Sans nom') %}
+							<tr data-name="{{ displayName|lower|e('html_attr') }}" data-email="{{ user.email|lower|e('html_attr') }}">
+								<td class="ps-3 fw-semibold">{{ displayName }}</td>
+								<td>{{ user.email }}</td>
+								<td>
+									{% for role in user.roles %}
+										<span class="badge bg-secondary me-1">{{ role|replace({'ROLE_': ''}) }}</span>
+									{% endfor %}
+								</td>
+								<td class="pe-3 text-end">
+									<a href="{{ path('admin_user_edit', {id: user.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+									<form action="{{ path('admin_user_delete', {id: user.id}) }}" method="post" class="d-inline">
+										<button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Supprimer</button>
+									</form>
+								</td>
+							</tr>
+						{% else %}
+							<tr>
+								<td colspan="4" class="text-center text-muted py-5">Aucun teacher trouve.</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</section>
+		{% if totalPages > 1 %}
+			<section class="ma-card p-3 mt-4">
+				<nav>
+					<ul
+						class="pagination justify-content-center mb-0">
+
+						{# Previous Button #}
+						<li class="page-item {{ currentPage == 1 ? 'disabled' : '' }}">
+							<a class="page-link" href="{{ path('admin_teacher_list', { page: currentPage - 1, search: search }) }}">
+								Previous
+							</a>
+						</li>
+
+						{# Page Numbers #}
+						{% for i in 1..totalPages %}
+							<li class="page-item {{ i == currentPage ? 'active' : '' }}">
+								<a class="page-link" href="{{ path('admin_teacher_list', { page: i, search: search }) }}">
+									{{ i }}
+								</a>
+							</li>
+						{% endfor %}
+
+						{# Next Button #}
+						<li class="page-item {{ currentPage == totalPages ? 'disabled' : '' }}">
+							<a class="page-link" href="{{ path('admin_teacher_list', { page: currentPage + 1, search: search }) }}">
+								Next
+							</a>
+						</li>
+
+					</ul>
+				</nav>
+			</section>
+		{% endif %}
+	</div>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+var input = document.getElementById('teacher-search');
+var tbody = document.getElementById('teachers-tbody');
+var badge = document.getElementById('teachers-count-badge');
+if (! input || ! tbody) 
+return;
+
+
+
+var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+var normalize = function (v) {
+return(v || '').toString().trim().toLowerCase();
+};
+
+var apply = function () {
+var q = normalize(input.value);
+var visible = 0;
+rows.forEach(function (row) {
+var haystack = normalize(row.getAttribute('data-name')) + ' ' + normalize(row.getAttribute('data-email'));
+var show = ! q || haystack.indexOf(q) !== -1;
+row.classList.toggle('d-none', ! show);
+if (show) 
+visible++;
+
+
+
+});
+if (badge) 
+badge.textContent = visible + ' teacher' + (
+visible > 1 ? 's' : ''
+);
+
+
+
+};
+
+var timer = null;
+input.addEventListener('input', function () {
+clearTimeout(timer);
+timer = setTimeout(apply, 180);
+});
+apply();
+});
+	</script>
+{% endblock %}

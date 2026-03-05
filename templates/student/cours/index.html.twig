@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cours Etudiant{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .sc-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #fff;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        .sc-card:hover {
+            transform: translateY(-3px);
+            border-color: #c7d2fe;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .sc-thumb {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #e5e7eb;
+            background: #f8fafc;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    {% set course_images = [
+        'assets/images/about/01-71k6kBR.jpg',
+        'assets/images/about/03-kXsgseC.jpg',
+        'assets/images/about/07-sgkieWU.jpg',
+        'assets/images/about/10-w4O_gZZ.jpg',
+        'assets/images/about/14-d3MXyiq.jpg',
+        'assets/images/about/18-UPSaYTJ.jpg'
+    ] %}
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Espace etudiant</span>
+                    <span class="ma-chip">{{ cours|length }} cours</span>
+                </div>
+                <h1 class="h2 mb-1">Mes cours</h1>
+                <p class="text-muted mb-0">Explore les cours, puis continue vers les chapitres et quiz.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ path('home') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Retour
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="ma-card p-3 p-md-4 mb-4">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-lg-9">
+                <label for="student-course-search" class="form-label small text-muted mb-1">Recherche</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input id="student-course-search" type="search" name="search" class="form-control border-start-0" placeholder="Rechercher un cours" value="{{ search|default('') }}">
+                </div>
+            </div>
+            <div class="col-12 col-lg-3 d-grid">
+                <button class="btn btn-primary" type="submit">Rechercher</button>
+            </div>
+        </form>
+    </section>
+
+    {% if cours|length == 0 %}
+        <div class="ma-empty text-center py-5 px-3">
+            <i class="bi bi-journal-x fs-2 text-muted"></i>
+            <h5 class="mt-2 mb-1">Aucun cours trouve</h5>
+            <p class="text-muted mb-0">Essayez une autre recherche.</p>
+        </div>
+    {% else %}
+        <section class="row g-4">
+            {% for cour in cours %}
+                <div class="col-md-6 col-xl-4">
+                    <article class="sc-card h-100 p-3 p-md-4 d-flex flex-column">
+                        {% set domain_key = cour.domaine|lower %}
+                        {% if 'design' in domain_key or 'ui' in domain_key %}
+                            {% set image_src = asset('assets/images/about/14-d3MXyiq.jpg') %}
+                        {% elseif 'marketing' in domain_key or 'commerce' in domain_key %}
+                            {% set image_src = asset('assets/images/about/10-w4O_gZZ.jpg') %}
+                        {% elseif 'programm' in domain_key or 'dev' in domain_key or 'informat' in domain_key %}
+                            {% set image_src = asset('assets/images/about/03-kXsgseC.jpg') %}
+                        {% elseif 'finance' in domain_key or 'gestion' in domain_key %}
+                            {% set image_src = asset('assets/images/about/07-sgkieWU.jpg') %}
+                        {% else %}
+                            {% set image_index = cour.id % (course_images|length) %}
+                            {% set image_src = asset(course_images[image_index]) %}
+                        {% endif %}
+                        <img
+                            src="{{ image_src }}"
+                            alt="Image du cours {{ cour.titre }}"
+                            class="sc-thumb"
+                            loading="lazy"
+                        >
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h5 class="mb-0">{{ cour.titre }}</h5>
+                            <span class="badge bg-light text-dark border">#{{ cour.id }}</span>
+                        </div>
+                        <p class="text-muted mb-3">{{ cour.description|default('')|slice(0, 120) ~ (cour.description|default('')|length > 120 ? '...' : '') }}</p>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge bg-info">{{ cour.niveau }}</span>
+                            <span class="badge bg-secondary">{{ cour.domaine }}</span>
+                        </div>
+                        <div class="mt-auto d-flex flex-wrap gap-2">
+                            <a href="{{ path('app_student_cours_show', {'id': cour.id}) }}" class="btn btn-sm btn-outline-primary">Chapitres</a>
+                            <a href="{{ path('app_student_cours_quiz', {'id': cour.id}) }}" class="btn btn-sm btn-outline-success">Quiz</a>
+                            {% if cour.driveStudentAccessEnabled %}
+                                <a href="{{ path('app_student_cours_drive_open', {'id': cour.id}) }}" class="btn btn-sm btn-outline-dark" target="_blank" rel="noopener">Voir Drive</a>
+                            {% endif %}
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

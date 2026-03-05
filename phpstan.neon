@@ -1,0 +1,15 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 1
+    reportUnmatchedIgnoredErrors: false
+    paths:
+        - src
+        - tests
+
+    ignoreErrors:
+        - message: "#.*#"  # matches any PHPStan error
+          path: %currentWorkingDirectory%/src/Service/GoogleDriveService.php
+
+    customRulesetUsed: true

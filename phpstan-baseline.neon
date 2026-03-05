@@ -1,0 +1,1387 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$keys of function array_combine expects array\<int\|string\>, list\<string\|null\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Command/ImportPlacementCsvCommand.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Command/ImportPlacementCsvCommand.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/AdminClubController.php
+
+		-
+			message: '#^Parameter \#2 \$plainPassword of method Symfony\\Component\\PasswordHasher\\Hasher\\UserPasswordHasherInterface\:\:hashPassword\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/AdminController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/AdminEventController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/public/uploads…'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/ChapitreController.php
+
+		-
+			message: '#^Offset ''message'' on array\{ok\: bool, message\: string, fileName\: string\|null, script\: string\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/ChapitreController.php
+
+		-
+			message: '#^Offset ''message'' on array\{ok\: bool, message\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/ChapitreController.php
+
+		-
+			message: '#^Offset ''ok'' on array\{ok\: bool, message\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/ChapitreController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ChapitreController.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Controller/ChapitreController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Method App\\Controller\\CommandeController\:\:buildPendingItemsFromPanier\(\) has parameter \$items with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Method App\\Controller\\CommandeController\:\:buildPendingItemsFromPanier\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Method App\\Controller\\CommandeController\:\:calculateTotalFromProduits\(\) has parameter \$produits with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Method App\\Controller\\CommandeController\:\:createCommandeFromItems\(\) has parameter \$deliveryData with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Method App\\Controller\\CommandeController\:\:createCommandeFromItems\(\) has parameter \$items with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Method App\\Controller\\CommandeController\:\:createOrUpdateLivraisonForCommande\(\) has parameter \$deliveryData with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Parameter \#1 \$url of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:redirect\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Controller\\CommandeController\:\:createCommandeFromItems\(\) expects App\\Entity\\User, Symfony\\Component\\Security\\Core\\User\\UserInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\Commande\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Repository\\PanierRepository\:\:findByUserWithProduit\(\) expects App\\Entity\\User, Symfony\\Component\\Security\\Core\\User\\UserInterface given\.$#'
+			identifier: argument.type
+			count: 3
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Symfony\\Component\\Security\\Core\\User\\UserInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/CommandeController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getCours\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/CoursController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDateCreation\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/CoursController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getOrdre\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/CoursController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getTitre\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: src/Controller/CoursController.php
+
+		-
+			message: '#^Cannot cast array\|bool\|float\|int\|string\|UnitEnum\|null to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: src/Controller/CoursController.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function stripos expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Controller/CoursController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/CoursController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\EventParticipation\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/EventController.php
+
+		-
+			message: '#^Access to an undefined property App\\Entity\\Question\:\:\$responses\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Controller/ExamController.php
+
+		-
+			message: '#^Cannot call method getId\(\) on App\\Entity\\Cours\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: src/Controller/ExamController.php
+
+		-
+			message: '#^Cannot call method getTitre\(\) on App\\Entity\\Cours\|null\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: src/Controller/ExamController.php
+
+		-
+			message: '#^Parameter \#1 \$coursId of method App\\Repository\\ExamRepository\:\:findByCours\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ExamController.php
+
+		-
+			message: '#^Parameter \#1 \$examId of method App\\Repository\\QuestionRepository\:\:findByExam\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ExamController.php
+
+		-
+			message: '#^Parameter \#1 \$id of method App\\Repository\\ExamRepository\:\:findById\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Controller/ExamController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ExamController.php
+
+		-
+			message: '#^Possibly invalid array key type int\|null\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 2
+			path: src/Controller/ExamController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strlen expects string, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ForgetPasswordController.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$addresses of method Symfony\\Component\\Mime\\Email\:\:to\(\) expects string\|Symfony\\Component\\Mime\\Address, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ForgetPasswordController.php
+
+		-
+			message: '#^Parameter \#2 \$plainPassword of method Symfony\\Component\\PasswordHasher\\Hasher\\UserPasswordHasherInterface\:\:hashPassword\(\) expects string, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ForgetPasswordController.php
+
+		-
+			message: '#^Parameter \#1 \$student of method App\\Entity\\KanbanTask\:\:setStudent\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KanbanTaskController.php
+
+		-
+			message: '#^Possibly invalid array key type int\|null\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: src/Controller/KanbanTaskController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/certs/cacert\.pem'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/LivraisonController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getNom\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/MarketplaceController.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<int, array\{produit\: App\\Entity\\Produit, score\: float, reason\: string, source\: string\}\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Controller/MarketplaceController.php
+
+		-
+			message: '#^Offset ''avg'' on array\{count\: int, avg\: float\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/MarketplaceController.php
+
+		-
+			message: '#^Offset ''count'' on array\{count\: int, avg\: float\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/MarketplaceController.php
+
+		-
+			message: '#^Offset ''debug_reason'' on array\{items\: array\<int, array\{produit\: App\\Entity\\Produit, score\: float, reason\: string, source\: string\}\>, mode\: string, debug_reason\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/MarketplaceController.php
+
+		-
+			message: '#^Offset ''items'' on array\{items\: array\<int, array\{produit\: App\\Entity\\Produit, score\: float, reason\: string, source\: string\}\>, mode\: string, debug_reason\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/MarketplaceController.php
+
+		-
+			message: '#^Offset ''mode'' on array\{items\: array\<int, array\{produit\: App\\Entity\\Produit, score\: float, reason\: string, source\: string\}\>, mode\: string, debug_reason\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/MarketplaceController.php
+
+		-
+			message: '#^Parameter \#1 \$produit of method App\\Repository\\AvisRepository\:\:getStatsForProduit\(\) expects App\\Entity\\Produit, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/MarketplaceController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Service\\PersonalizedRecommendationService\:\:buildForUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/MarketplaceController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/PanierController.php
+
+		-
+			message: '#^Method App\\Controller\\PanierController\:\:buildSummary\(\) has parameter \$user with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Controller/PanierController.php
+
+		-
+			message: '#^Method App\\Controller\\PanierController\:\:buildSummary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/PanierController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\Panier\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface given\.$#'
+			identifier: argument.type
+			count: 3
+			path: src/Controller/PanierController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Repository\\PanierRepository\:\:findByUserWithProduit\(\) expects App\\Entity\\User, Symfony\\Component\\Security\\Core\\User\\UserInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/PanierController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/public/uploads'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/public/uploads/'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Method App\\Controller\\ProduitController\:\:saveImageFile\(\) has parameter \$imageFile with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Method App\\Controller\\ProduitController\:\:validateImageFile\(\) has parameter \$imageFile with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Method App\\Controller\\ProduitController\:\:validateImageFile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Method App\\Controller\\ProduitController\:\:validateTypeAndCategory\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Offset ''avg'' on array\{count\: int, avg\: float\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Offset ''count'' on array\{count\: int, avg\: float\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Offset ''orders'' on array\{qty\: int, orders\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Offset ''qty'' on array\{qty\: int, orders\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\Produit\:\:setUser\(\) expects App\\Entity\\User, Symfony\\Component\\Security\\Core\\User\\UserInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ProduitController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\Project\:\:setCreatedBy\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ProjectController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ProjectController.php
+
+		-
+			message: '#^Possibly invalid array key type int\|null\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 2
+			path: src/Controller/ProjectController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between Symfony\\Component\\Security\\Core\\User\\UserInterface and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: src/Controller/ProjectController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/public/uploads…'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: src/Controller/ProjectSubmissionController.php
+
+		-
+			message: '#^Cannot call method getId\(\) on App\\Entity\\Project\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: src/Controller/ProjectSubmissionController.php
+
+		-
+			message: '#^Parameter \#1 \$student of method App\\Entity\\ProjectSubmission\:\:setStudent\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ProjectSubmissionController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ProjectSubmissionController.php
+
+		-
+			message: '#^Possibly invalid array key type int\|null\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: src/Controller/ProjectSubmissionController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/QuestionController.php
+
+		-
+			message: '#^Parameter \#1 \$email of method App\\Entity\\User\:\:setEmail\(\) expects string, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/RegistrationController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strlen expects string, float\|int\<min, \-1\>\|int\<1, max\>\|string\|true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/RegistrationController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/RegistrationController.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/RegistrationController.php
+
+		-
+			message: '#^Parameter \#2 \$plainPassword of method Symfony\\Component\\PasswordHasher\\Hasher\\UserPasswordHasherInterface\:\:hashPassword\(\) expects string, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/RegistrationController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ReponseController.php
+
+		-
+			message: '#^Offset ''categorie'' on array\{categorie\: string, count\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/StatsController.php
+
+		-
+			message: '#^Offset ''count'' on array\{categorie\: string, count\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/StatsController.php
+
+		-
+			message: '#^Offset ''count'' on array\{type\: string, count\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/StatsController.php
+
+		-
+			message: '#^Offset ''type'' on array\{type\: string, count\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/StatsController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getOrdre\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/StudentController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getTitre\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: src/Controller/StudentController.php
+
+		-
+			message: '#^Parameter \#1 \$coursId of method App\\Repository\\ExamRepository\:\:findByCours\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/StudentController.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function stripos expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/StudentController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/public/'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/public/uploads/td'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/public/uploads/td/'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 4
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/public/uploads/td…'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/var/tmp'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getCours\(\)\.$#'
+			identifier: method.notFound
+			count: 6
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Offset ''message'' on array\{ok\: bool, message\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Offset ''ok'' on array\{ok\: bool, message\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Parameter \#1 \$chapitre of method App\\Entity\\TD\:\:setChapitre\(\) expects App\\Entity\\Chapitre\|null, object given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/TDController.php
+
+		-
+			message: '#^Binary operation "\." between array\|bool\|float\|int\|string\|UnitEnum\|null and ''/public/uploads…'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/VideoExplicativeController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getCours\(\)\.$#'
+			identifier: method.notFound
+			count: 6
+			path: src/Controller/VideoExplicativeController.php
+
+		-
+			message: '#^Parameter \#1 \$chapitre of method App\\Entity\\VideoExplicative\:\:setChapitre\(\) expects App\\Entity\\Chapitre\|null, object given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Controller/VideoExplicativeController.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function stripos expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/VideoExplicativeController.php
+
+		-
+			message: '#^Parameter \#2 \$token of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:isCsrfTokenValid\(\) expects string\|null, bool\|float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/VideoExplicativeController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Cours\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/VideoExplicativeController.php
+
+		-
+			message: '#^Property App\\Entity\\Avis\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Avis.php
+
+		-
+			message: '#^Method App\\Entity\\Chapitre\:\:getTds\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Chapitre.php
+
+		-
+			message: '#^Method App\\Entity\\Chapitre\:\:getVideos\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Chapitre.php
+
+		-
+			message: '#^Property App\\Entity\\Chapitre\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Chapitre.php
+
+		-
+			message: '#^Property App\\Entity\\Chapitre\:\:\$tds with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Chapitre.php
+
+		-
+			message: '#^Property App\\Entity\\Chapitre\:\:\$videos with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Chapitre.php
+
+		-
+			message: '#^Property App\\Entity\\Club\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Club.php
+
+		-
+			message: '#^Method App\\Entity\\Commande\:\:getProduits\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Commande.php
+
+		-
+			message: '#^Method App\\Entity\\Commande\:\:setProduits\(\) has parameter \$produits with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Commande.php
+
+		-
+			message: '#^Property App\\Entity\\Commande\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Commande.php
+
+		-
+			message: '#^Property App\\Entity\\Commande\:\:\$lignesCommande with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Commande.php
+
+		-
+			message: '#^Method App\\Entity\\Cours\:\:getChapitres\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Cours.php
+
+		-
+			message: '#^Method App\\Entity\\Cours\:\:getExams\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Cours.php
+
+		-
+			message: '#^Method App\\Entity\\Cours\:\:getTds\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Cours.php
+
+		-
+			message: '#^Method App\\Entity\\Cours\:\:getVideos\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Cours.php
+
+		-
+			message: '#^Property App\\Entity\\Cours\:\:\$chapitres with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Cours.php
+
+		-
+			message: '#^Property App\\Entity\\Cours\:\:\$exams with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Cours.php
+
+		-
+			message: '#^Property App\\Entity\\Cours\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Cours.php
+
+		-
+			message: '#^Property App\\Entity\\Cours\:\:\$tds with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Cours.php
+
+		-
+			message: '#^Property App\\Entity\\Cours\:\:\$videos with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Cours.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\EventParticipation\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/EventParticipation.php
+
+		-
+			message: '#^Method App\\Entity\\Exam\:\:getQuestions\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Exam.php
+
+		-
+			message: '#^Property App\\Entity\\Exam\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Exam.php
+
+		-
+			message: '#^Property App\\Entity\\Exam\:\:\$questions with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Exam.php
+
+		-
+			message: '#^Property App\\Entity\\ExamResult\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/ExamResult.php
+
+		-
+			message: '#^Property App\\Entity\\KanbanTask\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/KanbanTask.php
+
+		-
+			message: '#^Property App\\Entity\\LigneCommande\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/LigneCommande.php
+
+		-
+			message: '#^Property App\\Entity\\Livraison\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Livraison.php
+
+		-
+			message: '#^Property App\\Entity\\Panier\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Panier.php
+
+		-
+			message: '#^Property App\\Entity\\PlacementQuestion\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/PlacementQuestion.php
+
+		-
+			message: '#^Method App\\Entity\\PlacementResult\:\:getUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/PlacementResult.php
+
+		-
+			message: '#^Method App\\Entity\\PlacementResult\:\:setUser\(\) has parameter \$u with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Entity/PlacementResult.php
+
+		-
+			message: '#^Property App\\Entity\\PlacementResult\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/PlacementResult.php
+
+		-
+			message: '#^Property App\\Entity\\PlacementResult\:\:\$user has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Entity/PlacementResult.php
+
+		-
+			message: '#^Property App\\Entity\\Produit\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Produit.php
+
+		-
+			message: '#^Property App\\Entity\\Produit\:\:\$stock \(int\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Produit.php
+
+		-
+			message: '#^Property App\\Entity\\Project\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Project.php
+
+		-
+			message: '#^Property App\\Entity\\ProjectNotificationState\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/ProjectNotificationState.php
+
+		-
+			message: '#^Property App\\Entity\\ProjectSubmission\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/ProjectSubmission.php
+
+		-
+			message: '#^Property App\\Entity\\Question\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Question.php
+
+		-
+			message: '#^Property App\\Entity\\Reponse\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Reponse.php
+
+		-
+			message: '#^Property App\\Entity\\TD\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/TD.php
+
+		-
+			message: '#^Method App\\Entity\\User\:\:getProduits\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Method App\\Entity\\User\:\:getUserIdentifier\(\) should return non\-empty\-string but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Method App\\Entity\\User\:\:setRoles\(\) has parameter \$roles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Parameter \#2 \$data of function hash expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$produits with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$roles \(list\<string\>\) does not accept array\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\VideoExplicative\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/VideoExplicative.php
+
+		-
+			message: '#^Method App\\Form\\ProduitTypeExtended\:\:updateCategoryField\(\) has parameter \$form with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Form/ProduitTypeExtended.php
+
+		-
+			message: '#^Class App\\Repository\\ChapitreRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/ChapitreRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ChapitreRepository\:\:searchAndSort\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ChapitreRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProduitRepository\:\:findDistinctCategories\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProduitRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProduitRepository\:\:findDistinctTypes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProduitRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProduitRepository\:\:searchPaginated\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProduitRepository.php
+
+		-
+			message: '#^Parameter \#1 \$firstResult of method Doctrine\\ORM\\QueryBuilder\:\:setFirstResult\(\) expects int\|null, float\|int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Repository/ProduitRepository.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strtoupper expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Repository/ProjectSubmissionRepository.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strtoupper expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Repository/ReponseRepository.php
+
+		-
+			message: '#^Method App\\Repository\\UserRepository\:\:findStudentsWithSearch\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Method App\\Repository\\UserRepository\:\:findTeachersWithSearch\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Security/AdminAccessDeniedHandler.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Symfony\\Component\\Security\\Core\\User\\UserInterface and ''getUserIdentifier'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Security/LoginAuthenticator.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/Service/AiRecommendationReranker.php
+
+		-
+			message: '#^Method App\\Service\\AiRecommendationReranker\:\:rerankWithGemini\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Service/AiRecommendationReranker.php
+
+		-
+			message: '#^Offset ''data'' on array\{status\: int, data\: array\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: src/Service/AiRecommendationReranker.php
+
+		-
+			message: '#^Offset ''reason'' on array\{produit\: object, score\: float, reason\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: src/Service/AiRecommendationReranker.php
+
+		-
+			message: '#^Offset ''score'' on array\{produit\: object, score\: float, reason\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: src/Service/AiRecommendationReranker.php
+
+		-
+			message: '#^Offset ''status'' on array\{status\: int, data\: array\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: src/Service/AiRecommendationReranker.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Service/AiRecommendationReranker.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-empty\-string and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: src/Service/AiRecommendationReranker.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getImage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/CartSessionService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getNom\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/CartSessionService.php
+
+		-
+			message: '#^Method App\\Service\\CartSessionService\:\:getSummary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/CartSessionService.php
+
+		-
+			message: '#^Possibly invalid array key type int\|null\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: src/Service/CartSessionService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between Symfony\\Component\\HttpFoundation\\Session\\SessionInterface and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: src/Service/CartSessionService.php
+
+		-
+			message: '#^Method App\\Service\\ExamImportService\:\:importSpreadsheet\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ExamImportService.php
+
+		-
+			message: '#^Offset int\<0, 3\> on array\{string, string, string, string\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: src/Service/ExamImportService.php
+
+		-
+			message: '#^Instanceof between App\\Entity\\Reponse and App\\Entity\\Reponse will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Service/ExamManager.php
+
+		-
+			message: '#^Method App\\Service\\ExamService\:\:getLastRecord\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ExamService.php
+
+		-
+			message: '#^Method App\\Service\\ExamService\:\:getQuestions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ExamService.php
+
+		-
+			message: '#^Method App\\Service\\ExamService\:\:grade\(\) has parameter \$answers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ExamService.php
+
+		-
+			message: '#^Method App\\Service\\ExamService\:\:grade\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ExamService.php
+
+		-
+			message: '#^Method App\\Service\\ExamService\:\:recordResult\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ExamService.php
+
+		-
+			message: '#^Parameter \#1 \$keys of function array_combine expects array\<int\|string\>, list\<string\|null\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/ExamService.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/ExamService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: src/Service/GoogleDriveCourseSyncService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/PersonalizedRecommendationService.php
+
+		-
+			message: '#^Instanceof between App\\Entity\\Produit and App\\Entity\\Produit will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 2
+			path: src/Service/PersonalizedRecommendationService.php
+
+		-
+			message: '#^Method App\\Service\\PersonalizedRecommendationService\:\:buildForUser\(\) should return array\{items\: array\<int, array\{produit\: App\\Entity\\Produit, score\: float, reason\: string, source\: string\}\>, mode\: string, debug_reason\: string\} but returns array\{items\: list\<array\{produit\: object, score\: float, reason\: string, source\: ''AI''\|''V1''\}\>, mode\: ''AI''\|''V1'', debug_reason\: string\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/PersonalizedRecommendationService.php
+
+		-
+			message: '#^Offset ''debug_reason'' on array\{items\: array\<int, array\{produit\: object, score\: float, reason\: string\}\>, used_ai\: bool, debug_reason\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Service/PersonalizedRecommendationService.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-list\<string\|null\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:callOpenAi\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:callOpenAi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:callOpenAiWithCurl\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:callOpenAiWithCurl\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:callOpenAiWithHttpClient\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:callOpenAiWithHttpClient\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:generateQuestionsFromAi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:getQuestions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:gradeAndSave\(\) has parameter \$answers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:gradeAndSave\(\) has parameter \$questions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:gradeAndSave\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:loadFallbackQuestions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:mergeQuestions\(\) has parameter \$fallback with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:mergeQuestions\(\) has parameter \$primary with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:mergeQuestions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:normalizeAiQuestions\(\) has parameter \$rawQuestions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:normalizeAiQuestions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:reindexQuestions\(\) has parameter \$questions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:reindexQuestions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:shuffleQuestions\(\) has parameter \$questions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\PlacementService\:\:shuffleQuestions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Offset ''total'' on array\{total\: int\<1, max\>, correct\?\: int\<1, max\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: src/Service/PlacementService.php
+
+		-
+			message: '#^Method App\\Service\\StockForecastAiService\:\:buildForProducts\(\) should return array\<int, array\{stock\: int, sold_30d\: int, daily_avg\: float, days_left\: float\|null, risk_level\: string, recommended_restock_qty\: int, reason\: string, source\: string\}\> but returns array\<int, array\<string, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/StockForecastAiService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Service/StockForecastAiService.php

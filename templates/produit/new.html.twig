@@ -1,0 +1,157 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Produit{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .product-form-admin {
+            --pf-bg-1: #f5f7fb;
+            --pf-bg-2: #eaf0ff;
+        }
+
+        .pf-hero {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 1.4rem;
+            background: radial-gradient(circle at 20% 20%, var(--pf-bg-2), var(--pf-bg-1) 45%, #f8fafc 100%);
+        }
+
+        .pf-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .pf-hint {
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            background: #f8fafc;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 product-form-admin">
+    <section class="pf-hero mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div>
+            <h1 class="h2 mb-1">Ajouter un produit</h1>
+            <p class="text-muted mb-0">Creez une nouvelle fiche produit pour votre marketplace.</p>
+        </div>
+        <a href="{{ path('app_produit_index') }}" class="btn btn-light border">
+            <i class="bi bi-arrow-left me-1"></i>Retour liste
+        </a>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <article class="pf-card p-3 p-md-4">
+                {{ form_start(form, {'attr': {'novalidate': true}}) }}
+
+                <div class="mb-3">
+                    {{ form_label(form.nom, 'Nom du produit', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                    {{ form_widget(form.nom, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Pack Gold'}}) }}
+                    {{ form_errors(form.nom) }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.description, 'Description', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                    {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 5, 'placeholder': 'Description courte et claire du produit'}}) }}
+                    {{ form_errors(form.description) }}
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form_label(form.prix, 'Prix (DT)', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                        {{ form_widget(form.prix, {'attr': {'class': 'form-control', 'step': '0.01', 'min': '0'}}) }}
+                        {{ form_errors(form.prix) }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form_label(form.type, 'Type', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                        {{ form_widget(form.type, {'attr': {'class': 'form-select', 'id': 'produit_type'}}) }}
+                        {{ form_errors(form.type) }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form_label(form.categorie, 'Categorie', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                        {{ form_widget(form.categorie, {'attr': {'class': 'form-select', 'id': 'produit_categorie'}}) }}
+                        {{ form_errors(form.categorie) }}
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    {{ form_label(form.image, 'Image (optionnel)', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                    {{ form_widget(form.image, {'attr': {'class': 'form-control', 'accept': 'image/*', 'id': 'produit_image'}}) }}
+                    {{ form_errors(form.image) }}
+                    <small id="file-name" class="text-muted d-block mt-1">Aucun fichier selectionne</small>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2-circle me-1"></i>Creer produit
+                    </button>
+                    <a href="{{ path('app_produit_index') }}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+                {{ form_end(form) }}
+            </article>
+        </div>
+
+        <div class="col-lg-4">
+            <aside class="pf-hint p-3 p-md-4">
+                <h5 class="mb-2">Conseils</h5>
+                <ul class="mb-0 text-muted ps-3">
+                    <li>Nom court et facile a lire.</li>
+                    <li>Description utile pour l achat.</li>
+                    <li>Type et categorie coherents.</li>
+                    <li>Image nette et legere.</li>
+                </ul>
+            </aside>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (function () {
+            var typeSelect = document.getElementById('produit_type');
+            var categorieSelect = document.getElementById('produit_categorie');
+            var imageInput = document.getElementById('produit_image');
+            var fileName = document.getElementById('file-name');
+
+            var categoriesByType = {
+                PHYSIQUE: ['Manettes', 'Maquettes', 'Fournitures scolaires'],
+                NUMERIQUE: ['Silver', 'Gold']
+            };
+
+            if (typeSelect && categorieSelect) {
+                var rebuild = function (type) {
+                    var current = categorieSelect.value;
+                    var options = categoriesByType[type] || [];
+                    categorieSelect.innerHTML = '';
+                    var placeholder = document.createElement('option');
+                    placeholder.value = '';
+                    placeholder.textContent = type ? 'Choisir une categorie' : 'Choisir un type';
+                    categorieSelect.appendChild(placeholder);
+                    options.forEach(function (item) {
+                        var opt = document.createElement('option');
+                        opt.value = item;
+                        opt.textContent = item;
+                        if (item === current) opt.selected = true;
+                        categorieSelect.appendChild(opt);
+                    });
+                    if (options.indexOf(current) === -1) categorieSelect.value = '';
+                    categorieSelect.disabled = options.length === 0;
+                };
+                typeSelect.addEventListener('change', function () { rebuild(this.value); });
+                rebuild(typeSelect.value);
+            }
+
+            if (imageInput && fileName) {
+                imageInput.addEventListener('change', function () {
+                    fileName.textContent = (imageInput.files && imageInput.files[0]) ? imageInput.files[0].name : 'Aucun fichier selectionne';
+                });
+            }
+        })();
+    </script>
+{% endblock %}

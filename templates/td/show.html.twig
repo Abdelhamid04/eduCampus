@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}TD {{ td.titre }}{% endblock %}
+
+{% block body %}
+    {% set can_manage = is_granted('ROLE_ADMIN') or is_granted('ROLE_TEACHER') %}
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">{{ td.titre }}</h1>
+            <div class="d-flex gap-2">
+                {% if can_manage %}
+                    <a href="{{ path('app_td_edit', {'id': td.id}) }}" class="btn btn-outline-warning">Modifier</a>
+                {% endif %}
+                <a href="{{ path('app_td_index', td.chapitre ? {'chapitre': td.chapitre.id} : {}) }}" class="btn btn-outline-secondary">Retour</a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <tbody>
+                    <tr><th style="width:220px;">ID</th><td>{{ td.id }}</td></tr>
+                    <tr><th>Titre</th><td>{{ td.titre }}</td></tr>
+                    <tr><th>Description</th><td>{{ td.description }}</td></tr>
+                    <tr><th>Niveau</th><td>{{ td.niveau|default('-') }}</td></tr>
+                    <tr><th>Cours</th><td>{{ td.cours ? td.cours.titre : '-' }}</td></tr>
+                    <tr><th>Chapitre</th><td>{{ td.chapitre ? td.chapitre.titre : '-' }}</td></tr>
+                    <tr>
+                        <th>Fichier</th>
+                        <td>
+                            {% if td.fichier %}
+                                <a href="{{ path('app_td_download', {'id': td.id}) }}">{{ td.fichier }}</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Fichiers extraits</th>
+                        <td>
+                            {% if extracted_files is defined and extracted_files|length > 0 %}
+                                <ul class="mb-0 ps-3">
+                                    {% for item in extracted_files %}
+                                        <li>
+                                            <a href="{{ asset(item.path) }}" target="_blank" rel="noopener">{{ item.label }}</a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <span class="text-muted">Aucun fichier extrait (ZIP requis).</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr><th>Date creation</th><td>{{ td.dateCreation ? td.dateCreation|date('d/m/Y H:i:s') : '-' }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

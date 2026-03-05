@@ -1,0 +1,142 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register
+{% endblock %}
+
+{% block body %}
+	<main>
+		<section class="p-0 d-flex align-items-center position-relative overflow-hidden">
+			<div class="container-fluid">
+				<div
+					class="row">
+					<!-- left -->
+					<div class="col-12 col-lg-6 d-md-flex align-items-center justify-content-center bg-primary bg-opacity-10 vh-lg-100">
+						<div class="p-3 p-lg-5 text-center">
+							<h2 class="fw-bold">Welcome to our largest community</h2>
+							<p class="mb-0 h6 fw-light">Let's learn something new today!</p>
+							<img src="{{ asset('build/images/element/02.svg') }}" class="mt-5" alt="">
+							<div class="d-sm-flex mt-5 align-items-center justify-content-center">
+								<ul class="avatar-group mb-2 mb-sm-0">
+									<li class="avatar avatar-sm"><img class="avatar-img rounded-circle" src="{{ asset('build/images/avatar/01.jpg') }}" alt="avatar"></li>
+									<li class="avatar avatar-sm"><img class="avatar-img rounded-circle" src="{{ asset('build/images/avatar/02.jpg') }}" alt="avatar"></li>
+									<li class="avatar avatar-sm"><img class="avatar-img rounded-circle" src="{{ asset('build/images/avatar/03.jpg') }}" alt="avatar"></li>
+									<li class="avatar avatar-sm"><img class="avatar-img rounded-circle" src="{{ asset('build/images/avatar/04.jpg') }}" alt="avatar"></li>
+								</ul>
+								<p class="mb-0 h6 fw-light ms-0 ms-sm-3">4k+ Students joined us, now it's your turn.</p>
+							</div>
+						</div>
+					</div>
+
+					<!-- Right -->
+					<div class="col-12 col-lg-6 m-auto">
+						<div class="row my-5">
+							<div class="col-sm-10 col-xl-8 m-auto text-center">
+								<img src="{{ asset('build/images/element/03.svg') }}" class="h-40px mb-2" alt="">
+								<h2>Sign up for your account!</h2>
+								<p class="lead mb-4">Nice to see you! Please sign up with your account.</p>
+
+								<!-- Form START -->
+								<form method="post" action="{{ path('app_register') }}" novalidate>
+									{% for label, messages in app.flashes %}
+										{% for message in messages %}
+											<div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+												{{ message }}
+												<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+											</div>
+										{% endfor %}
+									{% endfor %}
+
+									<!-- Email -->
+									<div class="mb-4">
+										<label for="name" class="form-label">Full Name *</label>
+										<div class="input-group input-group-lg">
+											<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
+												<i class="bi bi-person-fill"></i>
+											</span>
+											<input type="text" name="name" id="name" class="form-control border-0 bg-light rounded-end ps-1" placeholder="Full Name" required>
+										</div>
+									</div>
+
+									<!-- Email -->
+									<div class="mb-4">
+										<label for="email" class="form-label">Email address *</label>
+										<div class="input-group input-group-lg">
+											<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
+												<i class="bi bi-envelope-fill"></i>
+											</span>
+											<input type="email" name="email" id="email" class="form-control border-0 bg-light rounded-end ps-1" placeholder="E-mail" required>
+										</div>
+									</div>
+
+									<!-- Password -->
+									<div class="mb-4">
+										<label for="password" class="form-label">Password *</label>
+										<div class="input-group input-group-lg">
+											<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
+												<i class="fas fa-lock"></i>
+											</span>
+											<input type="password" name="password1" id="password" class="form-control border-0 bg-light rounded-end ps-1" placeholder="*********" required>
+										</div>
+									</div>
+
+									<!-- Confirm Password -->
+									<div class="mb-4">
+										<label for="password_confirm" class="form-label">Confirm Password *</label>
+										<div class="input-group input-group-lg">
+											<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
+												<i class="fas fa-lock"></i>
+											</span>
+											<input type="password" name="password2" id="password_confirm" class="form-control border-0 bg-light rounded-end ps-1" placeholder="*********" required>
+										</div>
+									</div>
+
+									<!-- Checkbox -->
+									<div class="mb-4">
+										<div class="form-check">
+											<input type="checkbox" name="terms" class="form-check-input" id="terms" required>
+											<label class="form-check-label" for="terms">
+												By signing up, you agree to the
+												<a href="#">terms of service</a>
+											</label>
+										</div>
+									</div>
+
+									<!-- Submit Button -->
+									<div class="d-grid">
+										<button type="submit" class="btn btn-primary mb-0">Sign Up</button>
+									</div>
+								</form>
+								<!-- Form END -->
+
+								{# <!-- Social buttons -->
+																																																																																                            <div class="row mt-4">
+																																																																																                                <div class="position-relative my-4">
+																																																																																                                    <hr>
+																																																																																                                    <p class="small position-absolute top-50 start-50 translate-middle bg-body px-5">Or</p>
+																																																																																                                </div>
+																																																																																                                <div class="col-xxl-6 d-grid mb-2">
+																																																																																                                    <a href="#" class="btn bg-google"><i class="fab fa-google text-white me-2"></i>Signup with Google</a>
+																																																																																                                </div>
+																																																																																                                <div class="col-xxl-6 d-grid">
+																																																																																                                    <a href="#" class="btn bg-facebook"><i class="fab fa-facebook-f text-white me-2"></i>Signup with Facebook</a>
+																																																																																                                </div>
+																																																																																                            </div> #}
+
+								<!-- Sign in link -->
+									<div class="mt-4 text-center"> <span>Already have an account?
+										<a href="{{ path('app_login') }}">Sign in here</a>
+									</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<!-- Back to top -->
+	<div class="back-top">
+		<i class="bi bi-arrow-up-short position-absolute top-50 start-50 translate-middle"></i>
+	</div>
+{% endblock %}

@@ -1,0 +1,277 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Exam - {{ subject|capitalize }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .qr-gate {
+            border: 1px dashed #cbd5f5;
+            border-radius: 16px;
+            background: #f8f9ff;
+        }
+
+        .qr-preview {
+            width: 100%;
+            max-width: 260px;
+            border-radius: 12px;
+            border: 1px solid #dbe1f4;
+            background: #fff;
+            padding: 8px;
+        }
+
+        .qr-hidden {
+            display: none;
+        }
+        /* Ensure exam submit button stays above any overlapping elements */
+        .exam-submit-btn {
+            position: relative;
+            z-index: 9999;
+            pointer-events: auto;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Examen</span>
+                    <span class="ma-chip">#{{ exam.id }}</span>
+                </div>
+                <h1 class="h2 mb-1">{{ exam.titre|default(subject|capitalize) }}</h1>
+                <p class="text-muted mb-0">{{ subject|capitalize }} - session en cours.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 justify-content-end">
+                <span id="examTimerBadge" class="badge {{ examStarted ? 'bg-danger' : 'bg-secondary' }} fs-6">
+                    Temps restant: <span id="examTimerValue">{{ '%02d:%02d'|format((remainingSeconds // 60), (remainingSeconds % 60)) }}</span>
+                </span>
+                <span class="badge bg-info fs-6">Attempts left: {{ remaining }}</span>
+            </div>
+        </div>
+    </section>
+
+    {% set mobileUrl = absolute_url(path('exam_take', { examId: exam.id })) %}
+
+    <section id="qrGate" class="ma-card p-3 p-md-4 mb-4 qr-gate {{ examStarted ? 'qr-hidden' : '' }}">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-3">
+            <div>
+                <h5 class="mb-1">Generer le QR code</h5>
+                <p class="text-muted mb-2">Scannez ce QR avec votre telephone pour ouvrir l'examen.</p>
+                <a id="mobileLink" href="{{ mobileUrl }}" target="_blank" rel="noopener">{{ mobileUrl }}</a>
+            </div>
+
+            <div class="d-flex flex-column align-items-center gap-2">
+                <img
+                    id="mobileQrImage"
+                    class="qr-preview"
+                    alt="QR mobile examen"
+                    src="https://quickchart.io/qr?size=260&margin=1&text={{ mobileUrl|url_encode }}"
+                >
+                <button type="button" id="showExamHereBtn" class="btn btn-outline-primary btn-sm">Commencer le quiz</button>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <label for="mobileHostInput" class="form-label small text-muted mb-1">Hote/IP (optionnel)</label>
+            <div class="input-group input-group-sm" style="max-width: 520px;">
+                <input id="mobileHostInput" class="form-control" type="text" placeholder="ex: 192.168.1.12:8000">
+                <button type="button" id="applyMobileHostBtn" class="btn btn-light border">Mettre a jour QR</button>
+            </div>
+            <div class="small text-muted mt-1">Utilisez l'IP locale si votre telephone n'accede pas a 127.0.0.1.</div>
+        </div>
+    </section>
+
+    <form method="post" novalidate id="examForm" class="{{ examStarted ? '' : 'qr-hidden' }}">
+        <input type="hidden" name="qr_token" id="qrToken" value="">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {% for q in questions %}
+            <article class="ma-card p-3 p-md-4 mb-4">
+                <h5 class="mb-3">
+                    <span class="text-muted">{{ loop.index }}.</span>
+                    {{ q.texte }}
+                </h5>
+
+                <div class="list-group list-group-flush">
+                    {% for option in q.responses %}
+                        <label class="list-group-item d-flex align-items-center">
+                            <input
+                                class="form-check-input me-3"
+                                type="radio"
+                                name="answers[{{ q.id }}]"
+                                value="{{ option.texte }}"
+                            >
+                            {{ option.texte }}
+                        </label>
+                    {% endfor %}
+                </div>
+            </article>
+        {% else %}
+            <div class="alert alert-warning text-center">No questions available for this subject.</div>
+        {% endfor %}
+
+        {% if questions|length > 0 %}
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary btn-lg px-5 exam-submit-btn">
+                    <i class="bi bi-check-circle-fill me-1"></i>Submit Exam
+                </button>
+            </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (function () {
+            const gate = document.getElementById('qrGate');
+            const form = document.getElementById('examForm');
+            const showExamHereBtn = document.getElementById('showExamHereBtn');
+            const hostInput = document.getElementById('mobileHostInput');
+            const applyHostBtn = document.getElementById('applyMobileHostBtn');
+            const qrImage = document.getElementById('mobileQrImage');
+            const mobileLink = document.getElementById('mobileLink');
+            const timerBadge = document.getElementById('examTimerBadge');
+            const timerValue = document.getElementById('examTimerValue');
+            const totalSeconds = Number({{ durationSeconds|default(0)|json_encode|raw }});
+            const initialRemainingSeconds = Number({{ remainingSeconds|default(0)|json_encode|raw }});
+            let expiresAtTs = Number({{ expiresAtTs|default(0)|json_encode|raw }});
+            let timerInterval = null;
+
+            function showExam() {
+                const target = new URL(window.location.href);
+                target.searchParams.set('start', '1');
+                window.location.href = target.toString();
+            }
+
+            function updateMobileQrUrl() {
+                const current = new URL(mobileLink.getAttribute('href'));
+                const override = (hostInput.value || '').trim();
+
+                if (override !== '') {
+                    current.host = override.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+                }
+
+                const nextHref = current.toString();
+                mobileLink.setAttribute('href', nextHref);
+                mobileLink.textContent = nextHref;
+                qrImage.setAttribute('src', 'https://quickchart.io/qr?size=260&margin=1&text=' + encodeURIComponent(nextHref));
+            }
+
+            function formatSeconds(seconds) {
+                const safe = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+                const mins = Math.floor(safe / 60);
+                const secs = safe % 60;
+                return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+            }
+
+            let isSubmitting = false;
+
+            function submitExamOnce() {
+                if (!form || isSubmitting) {
+                    return;
+                }
+                isSubmitting = true;
+
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('disabled');
+                }
+
+                if (typeof form.requestSubmit === 'function') {
+                    form.requestSubmit();
+                } else {
+                    form.submit();
+                }
+            }
+
+            function startCountdown() {
+                if (!timerValue) {
+                    return;
+                }
+                if (!{{ examStarted ? 'true' : 'false' }}) {
+                    return;
+                }
+
+                if (!Number.isFinite(expiresAtTs) || expiresAtTs <= 0) {
+                    if (Number.isFinite(initialRemainingSeconds) && initialRemainingSeconds > 0) {
+                        expiresAtTs = Math.floor(Date.now() / 1000) + initialRemainingSeconds;
+                    }
+                }
+
+                if (!Number.isFinite(expiresAtTs) || expiresAtTs <= 0) {
+                    timerValue.textContent = '00:00';
+                    return;
+                }
+
+                const tick = function () {
+                    const now = Math.floor(Date.now() / 1000);
+                    const left = Math.max(0, expiresAtTs - now);
+                    timerValue.textContent = formatSeconds(left);
+
+                    if (timerBadge) {
+                        if (left <= Math.max(60, Math.floor(totalSeconds * 0.25))) {
+                            timerBadge.classList.remove('bg-danger');
+                            timerBadge.classList.add('bg-warning', 'text-dark');
+                        } else {
+                            timerBadge.classList.remove('bg-warning', 'text-dark');
+                            timerBadge.classList.add('bg-danger');
+                        }
+                    }
+
+                    if (left <= 0) {
+                        clearInterval(timerInterval);
+                        const active = document.activeElement;
+                        if (active && typeof active.blur === 'function') {
+                            active.blur();
+                        }
+                        submitExamOnce();
+                    }
+                };
+
+                tick();
+                timerInterval = setInterval(tick, 1000);
+            }
+
+            if (form) {
+                form.addEventListener('submit', function (event) {
+                    if (isSubmitting) {
+                        if (!event.submitter) {
+                            return;
+                        }
+                        event.preventDefault();
+                        return;
+                    }
+
+                    isSubmitting = true;
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('disabled');
+                    }
+                });
+            }
+
+            if (showExamHereBtn) {
+                showExamHereBtn.addEventListener('click', showExam);
+            }
+            if (applyHostBtn) {
+                applyHostBtn.addEventListener('click', updateMobileQrUrl);
+            }
+            startCountdown();
+        })();
+    </script>
+{% endblock %}

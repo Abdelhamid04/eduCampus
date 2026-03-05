@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails Question{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+
+    <!-- Titre de la question -->
+    <h1>❓ Question : {{ question.texte }}</h1>
+
+    <!-- Informations sur la question -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <p><strong>Id :</strong> {{ question.id }}</p>
+            <p><strong>Texte :</strong> {{ question.texte }}</p>
+            <p><strong>Durée :</strong> {{ question.duree }} minutes</p>
+            <p><strong>Date de création :</strong> {{ question.dateCreation ? question.dateCreation|date('d/m/Y H:i') : '—' }}</p>
+        </div>
+    </div>
+
+    <!-- Section Réponses -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">📝 Réponses associées</h5>
+        </div>
+        <div class="card-body">
+
+            <!-- Formulaire rapide pour ajouter une réponse -->
+            <div class="mb-4 p-3 bg-light rounded">
+                <h6>➕ Ajouter une Réponse</h6>
+                <form method="post" action="{{ path('app_reponse_new') }}" class="row g-2">
+                    <input type="hidden" name="question_id" value="{{ question.id }}">
+                    <div class="col-md-8">
+                        <label for="texte" class="form-label">Texte de la réponse</label>
+                        <input type="text" class="form-control" name="texte" id="texte" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="correcte" class="form-label">Correcte ?</label>
+                        <select class="form-select" name="correcte" id="correcte" required>
+                            <option value="1">Oui</option>
+                            <option value="0" selected>Non</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Ajouter</button>
+                    </div>
+                </form>
+            </div>
+
+            {% if question.reponses|length == 0 %}
+                <p class="text-muted">Aucune réponse pour cette question.</p>
+            {% else %}
+                <ul class="list-group">
+                    {% for reponse in question.reponses %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center {% if reponse.correcte %}list-group-item-success{% endif %}">
+                            {{ reponse.texte }}
+                            <span>
+                                {% if reponse.correcte %}
+                                    <span class="badge bg-success ms-2">Correcte</span>
+                                {% endif %}
+
+                                <a href="{{ path('app_reponse_edit', {'id': reponse.id}) }}" class="btn btn-sm btn-warning">Modifier</a>
+
+                                <form method="post" action="{{ path('app_reponse_delete', {'id': reponse.id}) }}" 
+                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette réponse ?');" style="display:inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ reponse.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                </form>
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Boutons navigation question -->
+    <a href="{{ path('app_question_edit', {'id': question.id}) }}" class="btn btn-warning">Modifier la Question</a>
+    <a href="{{ path('app_question_index') }}" class="btn btn-secondary">Retour à la liste</a>
+</div>
+{% endblock %}

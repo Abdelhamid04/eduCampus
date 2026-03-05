@@ -1,0 +1,32 @@
+{{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+    {% if is_user_checkout|default(false) %}
+        <div class="d-none">
+            {{ form_widget(form.dateCommande) }}
+            {{ form_widget(form.produits) }}
+        </div>
+    {% else %}
+        <div class="mb-3">
+            {{ form_row(form.dateCommande) }}
+        </div>
+        <div class="mb-3">
+            {{ form_row(form.produits) }}
+        </div>
+    {% endif %}
+
+    <div class="ma-kpi mb-3">
+        <div class="fw-semibold mb-2">Livraison</div>
+        {{ form_row(form.phone_number) }}
+        {{ form_row(form.adresse_livraison) }}
+        {{ form_row(form.ville) }}
+    </div>
+
+    {% if show_payment %}
+        <div class="ma-kpi mb-3">
+            <div class="fw-semibold mb-2">Paiement</div>
+            {{ form_row(form.payment_mode) }}
+        </div>
+    {% endif %}
+
+    {{ form_row(form._token) }}
+    <button class="btn btn-primary" id="pay-submit">{{ button_label|default('Payer') }}</button>
+{{ form_end(form, {'render_rest': false}) }}

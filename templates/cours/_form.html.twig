@@ -1,0 +1,49 @@
+{{ form_start(form, {'attr': {'id': 'cours-form', 'novalidate': 'novalidate'}}) }}
+    {{ form_errors(form) }}
+
+    <div class="row g-3">
+        <div class="col-12">
+            {{ form_label(form.titre, 'Titre', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.titre, {'attr': {'class': 'form-control'}}) }}
+            {{ form_errors(form.titre) }}
+        </div>
+        <div class="col-12">
+            {{ form_label(form.description, 'Description', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 5}}) }}
+            {{ form_errors(form.description) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_label(form.niveau, 'Niveau', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.niveau, {'attr': {'class': 'form-control'}}) }}
+            {{ form_errors(form.niveau) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_label(form.domaine, 'Domaine', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.domaine, {'attr': {'class': 'form-control'}}) }}
+            {{ form_errors(form.domaine) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_label(form.dateCreation, 'Date creation', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.dateCreation, {'attr': {'class': 'form-control'}}) }}
+            {{ form_errors(form.dateCreation) }}
+        </div>
+        {% if form.syncToDrive is defined %}
+            <div class="col-12">
+                <div class="form-check mt-2">
+                    {{ form_widget(form.syncToDrive, {'attr': {'class': 'form-check-input'}}) }}
+                    {{ form_label(form.syncToDrive, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                </div>
+                <small class="text-muted">Si coche, le dossier du cours sera cree automatiquement sur Google Drive.</small>
+                {{ form_errors(form.syncToDrive) }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-circle me-1"></i>{{ button_label|default('Enregistrer') }}
+        </button>
+        <a href="{{ path('app_cours_index') }}" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+{{ form_end(form) }}
+

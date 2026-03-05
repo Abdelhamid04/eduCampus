@@ -1,0 +1,229 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Quiz{% endblock %}
+
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+            <div>
+                <h1 class="h2 mb-1">Modifier quiz</h1>
+                <p class="text-muted mb-0">{{ exam.cours.titre ?? exam.titre }}</p>
+            </div>
+            <a href="{{ path('exam_index') }}" class="btn btn-light border">
+                <i class="bi bi-arrow-left me-1"></i>Retour aux examens
+            </a>
+        </div>
+    </section>
+
+    <div class="ma-card">
+        <div class="card-body p-3 p-md-4">
+            {{ form_start(form, {'action': path('exam_edit', {'id': exam.id}), 'method': 'POST', 'attr': {'novalidate': 'novalidate'}}) }}
+
+            <div style="display:none;">
+                {{ form_widget(form._token) }}
+                {{ form_widget(form.titre) }}
+                {{ form_widget(form.description) }}
+                {{ form_widget(form.niveau) }}
+                {{ form_widget(form.domaine) }}
+            </div>
+
+            <div id="questions" class="d-grid gap-3">
+                {% for question in form.questions %}
+                    <div class="card border question-item" data-question-index="{{ loop.index0 }}">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-3">
+                            <h5 class="mb-0">Question {{ loop.index }}</h5>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-question">Supprimer</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                {{ form_label(question.texte, 'Question', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(question.texte, {'attr': {'class': 'form-control', 'placeholder': 'Saisir la question'}}) }}
+                                {% for error in question.texte.vars.errors %}
+                                    <div class="text-danger small mt-1">{{ error.message }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div style="display:none;">
+                                {{ form_widget(question.duree, {'attr': {'value': 1}}) }}
+                            </div>
+
+                            <div class="row g-3">
+                                {% for option in question.reponses|slice(0, 4) %}
+                                    <div class="col-md-6 option-item">
+                                        <label class="form-label">Option {{ loop.index }}</label>
+                                        {{ form_widget(option.texte, {'attr': {'class': 'form-control option-text', 'placeholder': 'Option ' ~ loop.index}}) }}
+                                        {% for error in option.texte.vars.errors %}
+                                            <div class="text-danger small mt-1">{{ error.message }}</div>
+                                        {% endfor %}
+                                        <div style="display:none;">
+                                            {{ form_widget(option.correcte, {'attr': {'class': 'option-correct-checkbox'}}) }}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mt-3">
+                                <label class="form-label">Option correcte</label>
+                                <select class="form-select correct-option">
+                                    <option value="">Choisir...</option>
+                                    <option value="0">Option 1</option>
+                                    <option value="1">Option 2</option>
+                                    <option value="2">Option 3</option>
+                                    <option value="3">Option 4</option>
+                                </select>
+                                {% for error in question.vars.errors %}
+                                    <div class="text-danger small mt-1">{{ error.message }}</div>
+                                {% endfor %}
+                                {% for error in question.reponses.vars.errors %}
+                                    <div class="text-danger small mt-1">{{ error.message }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% for error in form.questions.vars.errors %}
+                <div class="text-danger small mt-2">{{ error.message }}</div>
+            {% endfor %}
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="button" id="add-question" class="btn btn-outline-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Ajouter une question
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>Enregistrer
+                </button>
+                <a href="{{ path('exam_index') }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+
+            {{ form_end(form, {'render_rest': false}) }}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('form');
+    const questionsHolder = document.getElementById('questions');
+    const addQuestionBtn = document.getElementById('add-question');
+    if (!form || !questionsHolder || !addQuestionBtn) return;
+
+    let questionIndex = questionsHolder.querySelectorAll('.question-item').length;
+
+    function attachRemoveHandler(questionEl) {
+        const btn = questionEl.querySelector('.remove-question');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            questionEl.remove();
+            refreshQuestionTitles();
+        });
+    }
+
+    function refreshQuestionTitles() {
+        questionsHolder.querySelectorAll('.question-item').forEach(function (q, idx) {
+            const title = q.querySelector('h5');
+            if (title) title.textContent = 'Question ' + (idx + 1);
+        });
+    }
+
+    function initCorrectSelection(questionEl) {
+        const select = questionEl.querySelector('.correct-option');
+        const checkboxes = questionEl.querySelectorAll('.option-correct-checkbox');
+        if (!select || checkboxes.length === 0) return;
+
+        let selectedIndex = -1;
+        checkboxes.forEach(function (cb, idx) {
+            if (cb.checked) selectedIndex = idx;
+        });
+        if (selectedIndex >= 0) {
+            select.value = String(selectedIndex);
+        }
+
+        select.addEventListener('change', function () {
+            syncCorrectSelection(questionEl);
+        });
+    }
+
+    function syncCorrectSelection(questionEl) {
+        const select = questionEl.querySelector('.correct-option');
+        const checkboxes = questionEl.querySelectorAll('.option-correct-checkbox');
+        if (!select || checkboxes.length === 0) return;
+        checkboxes.forEach(function (cb, idx) {
+            cb.checked = String(idx) === select.value;
+        });
+    }
+
+    function addQuestion() {
+        const idx = questionIndex++;
+        const html = `
+            <div class="card border question-item" data-question-index="${idx}">
+                <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0">Question</h5>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-question">Supprimer</button>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="exam_questions_${idx}_texte">Question</label>
+                        <input type="text" id="exam_questions_${idx}_texte" name="exam[questions][${idx}][texte]" class="form-control" placeholder="Saisir la question">
+                    </div>
+                    <input type="hidden" name="exam[questions][${idx}][duree]" value="1">
+                    <div class="row g-3">
+                        ${[0,1,2,3].map(function (optIdx) {
+                            return `
+                            <div class="col-md-6 option-item">
+                                <label class="form-label" for="exam_questions_${idx}_reponses_${optIdx}_texte">Option ${optIdx + 1}</label>
+                                <input type="text" id="exam_questions_${idx}_reponses_${optIdx}_texte" name="exam[questions][${idx}][reponses][${optIdx}][texte]" class="form-control option-text" placeholder="Option ${optIdx + 1}">
+                                <div style="display:none;">
+                                    <input type="checkbox" name="exam[questions][${idx}][reponses][${optIdx}][correcte]" value="1" class="option-correct-checkbox">
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Option correcte</label>
+                        <select class="form-select correct-option">
+                            <option value="">Choisir...</option>
+                            <option value="0">Option 1</option>
+                            <option value="1">Option 2</option>
+                            <option value="2">Option 3</option>
+                            <option value="3">Option 4</option>
+                        </select>
+                    </div>
+                </div>
+            </div>`;
+
+        questionsHolder.insertAdjacentHTML('beforeend', html);
+        const added = questionsHolder.lastElementChild;
+        attachRemoveHandler(added);
+        initCorrectSelection(added);
+        refreshQuestionTitles();
+    }
+
+    questionsHolder.querySelectorAll('.question-item').forEach(function (q) {
+        attachRemoveHandler(q);
+        initCorrectSelection(q);
+    });
+    refreshQuestionTitles();
+
+    addQuestionBtn.addEventListener('click', addQuestion);
+
+    form.addEventListener('submit', function () {
+        const allQuestions = questionsHolder.querySelectorAll('.question-item');
+        allQuestions.forEach(function (questionEl) {
+            syncCorrectSelection(questionEl);
+        });
+    });
+});
+</script>
+{% endblock %}
+
+

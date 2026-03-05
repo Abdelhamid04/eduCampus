@@ -1,0 +1,309 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion Produits{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .product-admin {
+            --pa-bg-1: #f5f7fb;
+            --pa-bg-2: #eaf0ff;
+        }
+
+        .pa-hero {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 1.4rem;
+            background: radial-gradient(circle at 20% 20%, var(--pa-bg-2), var(--pa-bg-1) 45%, #f8fafc 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pa-hero::after {
+            content: "";
+            position: absolute;
+            top: -70px;
+            right: -70px;
+            width: 190px;
+            height: 190px;
+            border-radius: 999px;
+            background: linear-gradient(145deg, rgba(30, 78, 216, .18), rgba(14, 165, 233, .10));
+            pointer-events: none;
+        }
+
+        .pa-chip {
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            border-radius: 999px;
+            padding: .35rem .7rem;
+            font-size: .82rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .pa-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .pa-table thead th {
+            white-space: nowrap;
+        }
+
+        .pa-thumb {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 product-admin">
+    <section class="pa-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="pa-chip">Marketplace admin</span>
+                    <span class="pa-chip">{{ total|default(0) }} produit{{ (total|default(0)) > 1 ? 's' : '' }}</span>
+                </div>
+                <h1 class="h2 mb-1">Gestion des produits</h1>
+                <p class="text-muted mb-0">Pilotez le catalogue, filtrez vite et gerez les fiches produit.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary btn-sm" href="{{ path('app_commande_index') }}">Commandes</a>
+                <a class="btn btn-outline-primary btn-sm" href="{{ path('app_livraison_index') }}">Livraisons</a>
+                <a class="btn btn-outline-primary btn-sm" href="{{ path('app_stats_produits') }}">Stat produits</a>
+                {% if analyze_ai|default(false) %}
+                    <a class="btn btn-warning btn-sm" href="{{ path('app_produit_index', {
+                        search: search,
+                        type: type_filter,
+                        categorie: categorie_filter,
+                        sort: sort_by,
+                        page: current_page
+                    }) }}">Retour V1</a>
+                {% else %}
+                    <a class="btn btn-warning btn-sm" href="{{ path('app_produit_index', {
+                        search: search,
+                        type: type_filter,
+                        categorie: categorie_filter,
+                        sort: sort_by,
+                        page: current_page,
+                        analyze_ai: 1
+                    }) }}">Analyser AI</a>
+                {% endif %}
+                <a href="{{ path('app_produit_new') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i>Nouveau produit
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="pa-card p-3 p-md-4 mb-4">
+        {% if analyze_ai|default(false) and ai_status is defined and ai_status %}
+            <div class="alert alert-warning mb-3">{{ ai_status }}</div>
+        {% endif %}
+        <form id="produit-filters" method="get" class="row g-2 align-items-end">
+            {% if analyze_ai|default(false) %}
+                <input type="hidden" name="analyze_ai" value="1">
+            {% endif %}
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Recherche</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0" value="{{ search|default('') }}" placeholder="Nom du produit">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Type</label>
+                <select name="type" class="form-select">
+                    <option value="">Tous</option>
+                    {% for t in types %}
+                        <option value="{{ t }}" {% if t == type_filter %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Categorie</label>
+                <select name="categorie" class="form-select">
+                    <option value="">Toutes</option>
+                    {% for c in categories %}
+                        <option value="{{ c }}" {% if c == categorie_filter %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Tri</label>
+                <div class="d-flex gap-2">
+                    <select name="sort" class="form-select">
+                        <option value="recent" {% if sort_by == 'recent' %}selected{% endif %}>Recents</option>
+                        <option value="prix_asc" {% if sort_by == 'prix_asc' %}selected{% endif %}>Prix croissant</option>
+                        <option value="prix_desc" {% if sort_by == 'prix_desc' %}selected{% endif %}>Prix decroissant</option>
+                    </select>
+                    <a class="btn btn-light border" href="{{ path('app_produit_index') }}">Reset</a>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section class="pa-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 pa-table">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Produit</th>
+                        <th>Description</th>
+                        <th>Prix</th>
+                        <th>Type</th>
+                        <th>Categorie</th>
+                        <th>Prevision stock</th>
+                        <th class="pe-3 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for produit in produits %}
+                    {% set forecast = stock_forecasts[produit.id]|default(null) %}
+                    <tr>
+                        <td class="ps-3">
+                            <div class="d-flex align-items-center gap-2">
+                                {% if produit.image %}
+                                    <img src="{{ asset('uploads/' ~ produit.image) }}" alt="{{ produit.nom }}" class="pa-thumb">
+                                {% else %}
+                                    <div class="d-flex align-items-center justify-content-center pa-thumb bg-light">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-semibold">{{ produit.nom }}</div>
+                                    <small class="text-muted">#{{ produit.id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-muted">{{ produit.description|default('')|length > 90 ? produit.description|slice(0, 90) ~ '...' : produit.description }}</td>
+                        <td class="fw-semibold text-success">{{ produit.prix }} DT</td>
+                        <td><span class="badge bg-secondary">{{ produit.type }}</span></td>
+                        <td><span class="badge bg-info text-dark">{{ produit.categorie }}</span></td>
+                        <td>
+                            {% if forecast %}
+                                {% if forecast.risk_level == 'HIGH' %}
+                                    <span class="badge bg-danger">Risque eleve</span>
+                                {% elseif forecast.risk_level == 'MEDIUM' %}
+                                    <span class="badge bg-warning text-dark">Risque moyen</span>
+                                {% else %}
+                                    <span class="badge bg-success">Risque faible</span>
+                                {% endif %}
+                                {% if forecast.source == 'AI' %}
+                                    <span class="badge bg-success">Source: AI</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Source: V1</span>
+                                {% endif %}
+                                <div class="small text-muted mt-1">Reappro: {{ forecast.recommended_restock_qty }}</div>
+                                <div class="small text-muted">
+                                    {% if forecast.days_left is not null %}
+                                        Rupture estimee: {{ forecast.days_left }} j
+                                    {% else %}
+                                        Rupture estimee: -
+                                    {% endif %}
+                                </div>
+                                <div class="small">{{ forecast.reason }}</div>
+                            {% else %}
+                                <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="pe-3 text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a href="{{ path('app_produit_show_admin', {'id': produit.id}) }}" class="btn btn-sm btn-outline-primary">Voir</a>
+                                <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">Aucun produit trouve.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% if pages is defined and pages > 1 %}
+        <nav aria-label="Pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if current_page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ path('app_produit_index', {
+                            search: search,
+                            type: type_filter,
+                            categorie: categorie_filter,
+                            sort: sort_by,
+                            page: current_page - 1
+                        }) }}">Precedent</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Precedent</span></li>
+                {% endif %}
+
+                {% set start_page = max(1, current_page - 2) %}
+                {% set end_page = min(pages, current_page + 2) %}
+                {% for page_num in start_page..end_page %}
+                    {% if page_num == current_page %}
+                        <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ path('app_produit_index', {
+                                search: search,
+                                type: type_filter,
+                                categorie: categorie_filter,
+                                sort: sort_by,
+                                page: page_num
+                            }) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if current_page < pages %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ path('app_produit_index', {
+                            search: search,
+                            type: type_filter,
+                            categorie: categorie_filter,
+                            sort: sort_by,
+                            page: current_page + 1
+                        }) }}">Suivant</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Suivant</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('produit-filters');
+            if (!form) return;
+            var selects = form.querySelectorAll('select');
+            var searchInput = form.querySelector('input[name="search"]');
+            var debounceTimer = null;
+
+            selects.forEach(function (select) {
+                select.addEventListener('change', function () { form.submit(); });
+            });
+
+            if (searchInput) {
+                searchInput.addEventListener('input', function () {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(function () { form.submit(); }, 300);
+                });
+            }
+        });
+    </script>
+{% endblock %}

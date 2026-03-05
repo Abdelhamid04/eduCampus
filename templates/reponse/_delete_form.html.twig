@@ -1,0 +1,13 @@
+<li>
+    {{ reponse.texte }} 
+    {% if reponse.correcte %}
+        <strong>(Correcte)</strong>
+    {% endif %}
+    - <a href="{{ path('app_reponse_edit', {'id': reponse.id}) }}">Modifier</a>
+
+    <form method="post" action="{{ path('app_reponse_delete', {'id': reponse.id}) }}" 
+          onsubmit="return confirm('Voulez-vous vraiment supprimer cette réponse ?');" style="display:inline;">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ reponse.id) }}">
+        <button class="btn btn-sm btn-danger">Supprimer</button>
+    </form>
+</li>

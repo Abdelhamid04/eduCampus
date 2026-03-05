@@ -1,0 +1,148 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Placement Test{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .placement-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #fff;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        .placement-card:hover {
+            transform: translateY(-3px);
+            border-color: #c7d2fe;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .placement-option {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: .6rem .75rem;
+            margin-bottom: .55rem;
+        }
+
+        .placement-start {
+            min-height: 48vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Placement test</span>
+                    <span class="ma-chip">{{ questions|length }} questions</span>
+                </div>
+                <h1 class="h2 mb-1">Evaluation de niveau</h1>
+                <p class="text-muted mb-0">Repondez a toutes les questions pour obtenir votre niveau.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ path('home') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Retour
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {% if questions|length == 0 %}
+        <section class="placement-start">
+            <div class="ma-card p-4 p-md-5 text-center" style="max-width:560px; width:100%;">
+                <div class="mb-3">
+                    <i class="bi bi-stars fs-1 text-primary"></i>
+                </div>
+                <h4 class="mb-2">Generer votre test de niveau</h4>
+                <p class="text-muted mb-4">Cliquez pour lancer la generation IA des questions.</p>
+                <form method="post" novalidate>
+                    <input type="hidden" name="generate_test" value="1">
+                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-magic me-1"></i>Generer test IA
+                    </button>
+                </form>
+            </div>
+        </section>
+    {% else %}
+        <form method="post" novalidate>
+            <input type="hidden" name="questions_payload" value="{{ questions|json_encode|e('html_attr') }}">
+            {% set selectedAnswers = answers|default({}) %}
+            <section class="row g-4 mb-4">
+                {% for q in questions %}
+                    <div class="col-12">
+                        <article class="placement-card h-100 p-3 p-md-4">
+                            <h5 class="mb-3">{{ loop.index }}. {{ q.question }}</h5>
+
+                            <label class="placement-option form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input mt-0"
+                                       type="radio"
+                                       name="answers[{{ q.id }}]"
+                                       id="q{{ q.id }}_1"
+                                       value="{{ q.option_1 }}"
+                                       {% if selectedAnswers[q.id|default('')]|default('') == q.option_1 %}checked{% endif %}>
+                                <span class="form-check-label">{{ q.option_1 }}</span>
+                            </label>
+
+                            <label class="placement-option form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input mt-0"
+                                       type="radio"
+                                       name="answers[{{ q.id }}]"
+                                       id="q{{ q.id }}_2"
+                                       value="{{ q.option_2 }}"
+                                       {% if selectedAnswers[q.id|default('')]|default('') == q.option_2 %}checked{% endif %}>
+                                <span class="form-check-label">{{ q.option_2 }}</span>
+                            </label>
+
+                            <label class="placement-option form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input mt-0"
+                                       type="radio"
+                                       name="answers[{{ q.id }}]"
+                                       id="q{{ q.id }}_3"
+                                       value="{{ q.option_3 }}"
+                                       {% if selectedAnswers[q.id|default('')]|default('') == q.option_3 %}checked{% endif %}>
+                                <span class="form-check-label">{{ q.option_3 }}</span>
+                            </label>
+
+                            <label class="placement-option form-check d-flex align-items-center gap-2 mb-0">
+                                <input class="form-check-input mt-0"
+                                       type="radio"
+                                       name="answers[{{ q.id }}]"
+                                       id="q{{ q.id }}_4"
+                                       value="{{ q.option_4 }}"
+                                       {% if selectedAnswers[q.id|default('')]|default('') == q.option_4 %}checked{% endif %}>
+                                <span class="form-check-label">{{ q.option_4 }}</span>
+                            </label>
+                        </article>
+                    </div>
+                {% endfor %}
+            </section>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg">Continuer</button>
+            </div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

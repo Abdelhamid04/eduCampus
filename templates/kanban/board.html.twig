@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Kanban - {{ project.title }}{% endblock %}
+
+{% block body %}
+    <h1>Kanban — {{ project.title }}</h1>
+
+    {% include 'kanban/_fragment.html.twig' with { 'project': project, 'tasks': tasks, 'kanban_student_emails': kanban_student_emails|default({}) } %}
+
+    <a href="{{ path('app_project_show', {id: project.id}) }}">Retour au projet</a>
+{% endblock %}

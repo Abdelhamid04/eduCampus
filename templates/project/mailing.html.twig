@@ -1,0 +1,221 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mailing Etudiants{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .mailing-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #fff;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Mailing</span>
+                    <span class="ma-chip">{{ students|length }} etudiants</span>
+                </div>
+                <h1 class="h2 mb-1">Envoi avance de mails</h1>
+                <p class="text-muted mb-0">Diffusez vos messages aux etudiants selon votre cible.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ path('app_project_new') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Creer un projet
+                </a>
+                <a href="{{ path('app_project_index') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Retour projets
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="mailing-card p-3 p-md-4">
+        <form method="post" class="row g-3" id="mailing-form">
+            <div class="col-12 col-lg-4">
+                <label class="form-label">Cible</label>
+                <select class="form-select" name="scope" id="scope-select">
+                    <option value="all" {{ form_data.scope == 'all' ? 'selected' : '' }}>Tous les etudiants</option>
+                    <option value="selected" {{ form_data.scope == 'selected' ? 'selected' : '' }}>Etudiants selectionnes</option>
+                    <option value="project_submitters" {{ form_data.scope == 'project_submitters' ? 'selected' : '' }}>Soumissionnaires d un projet</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-lg-8" id="project-wrap">
+                <label class="form-label">Projet (si soumissionnaires)</label>
+                <select class="form-select" name="project_id" id="project-select">
+                    <option value="">Choisir un projet</option>
+                    {% for p in projects %}
+                        <option value="{{ p.id }}" {{ form_data.project_id == (p.id ~ '') ? 'selected' : '' }}>
+                            #{{ p.id }} - {{ p.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                    <label class="form-label mb-0">Sujet</label>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="ai-generate-btn">
+                        <i class="bi bi-stars me-1"></i>Generer message IA
+                    </button>
+                </div>
+                <input type="text" class="form-control" id="mail-subject" name="subject" value="{{ form_data.subject|default('') }}" placeholder="Ex: [Projet] Nouvelle consigne" required>
+                <div class="form-text" id="ai-generate-status"></div>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Message</label>
+                <textarea class="form-control" rows="8" id="mail-message" name="message" required placeholder="Tapez votre message ici...">{{ form_data.message|default('') }}</textarea>
+                <div class="form-text">
+                    Variables disponibles: {{ '{{name}}' }}, {{ '{{email}}' }}, {{ '{{project_title}}' }}, {{ '{{project_deadline}}' }}
+                </div>
+            </div>
+
+            <div class="col-12" id="selected-wrap">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label mb-0">Choisir les etudiants</label>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="toggle-students">Tout cocher / decocher</button>
+                </div>
+                <div class="row g-2">
+                    {% for student in students %}
+                        {% set sid = student.id %}
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <label class="border rounded p-2 w-100 d-flex align-items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input student-check"
+                                    name="student_ids[]"
+                                    value="{{ sid }}"
+                                    {{ sid in (form_data.student_ids|default([])) ? 'checked' : '' }}
+                                >
+                                <span>
+                                    <strong>{{ (student.name ~ ' ' ~ student.lastName)|trim ?: 'Etudiant' }}</strong><br>
+                                    <small class="text-muted">{{ student.email }}</small>
+                                </span>
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-send me-1"></i>Envoyer mail
+                </button>
+                <a class="btn btn-light border" href="{{ path('app_project_mailing') }}">
+                    Reinitialiser
+                </a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const scopeSelect = document.getElementById('scope-select');
+            const selectedWrap = document.getElementById('selected-wrap');
+            const projectWrap = document.getElementById('project-wrap');
+            const projectSelect = document.getElementById('project-select');
+            const toggleBtn = document.getElementById('toggle-students');
+            const checks = Array.from(document.querySelectorAll('.student-check'));
+            const aiGenerateBtn = document.getElementById('ai-generate-btn');
+            const subjectInput = document.getElementById('mail-subject');
+            const messageInput = document.getElementById('mail-message');
+            const aiStatus = document.getElementById('ai-generate-status');
+
+            const refreshVisibility = function () {
+                const scope = (scopeSelect.value || 'all').trim();
+                const showSelected = scope === 'selected';
+                const showProject = scope === 'project_submitters';
+
+                selectedWrap.classList.toggle('d-none', !showSelected);
+                projectWrap.classList.toggle('d-none', !showProject);
+
+                if (!showProject) {
+                    projectSelect.value = '';
+                }
+                if (!showSelected) {
+                    checks.forEach(function (c) { c.checked = false; });
+                }
+            };
+
+            toggleBtn.addEventListener('click', function () {
+                const allChecked = checks.length > 0 && checks.every(function (c) { return c.checked; });
+                checks.forEach(function (c) { c.checked = !allChecked; });
+            });
+
+            aiGenerateBtn.addEventListener('click', async function () {
+                const subject = (subjectInput.value || '').trim();
+                if (!subject) {
+                    aiStatus.textContent = 'Ecrivez un sujet d abord.';
+                    aiStatus.className = 'form-text text-danger';
+                    subjectInput.focus();
+                    return;
+                }
+
+                aiGenerateBtn.disabled = true;
+                aiStatus.textContent = 'Generation en cours...';
+                aiStatus.className = 'form-text text-muted';
+
+                try {
+                    const payload = new URLSearchParams({
+                        _token: '{{ csrf_token('ai_generate_mail') }}',
+                        subject: subject,
+                        scope: scopeSelect.value || 'all',
+                        project_id: projectSelect.value || ''
+                    });
+
+                    const response = await fetch('{{ path('app_project_mailing_generate') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: payload.toString()
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok || !data.ok) {
+                        throw new Error(data.error || 'Generation impossible.');
+                    }
+
+                    messageInput.value = data.message || '';
+                    aiStatus.textContent = 'Message genere avec succes.';
+                    aiStatus.className = 'form-text text-success';
+                } catch (err) {
+                    aiStatus.textContent = err.message || 'Erreur pendant la generation IA.';
+                    aiStatus.className = 'form-text text-danger';
+                } finally {
+                    aiGenerateBtn.disabled = false;
+                }
+            });
+
+            scopeSelect.addEventListener('change', refreshVisibility);
+            refreshVisibility();
+        });
+    </script>
+{% endblock %}

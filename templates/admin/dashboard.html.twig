@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+                <div>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="ma-chip">Admin</span>
+                        <span class="ma-chip">{{ totalUsers }} utilisateurs</span>
+                    </div>
+                    <h1 class="h2 mb-1">Dashboard administration</h1>
+                    <p class="text-muted mb-0">Pilotez les utilisateurs et accedez rapidement aux sections admin.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('admin_user_new') }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>Nouvel utilisateur
+                    </a>
+                    <a href="{{ path('admin_teacher_list') }}" class="btn btn-outline-primary btn-sm">Teachers</a>
+                    <a href="{{ path('admin_student_list') }}" class="btn btn-outline-primary btn-sm">Students</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="ma-kpi h-100">
+                    <div class="small text-muted">Total Users</div>
+                    <div class="h4 mb-0">{{ totalUsers }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="ma-kpi h-100">
+                    <div class="small text-muted">Admins</div>
+                    <div class="h4 mb-0">{{ totalAdmins }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="ma-kpi h-100">
+                    <div class="small text-muted">Teachers</div>
+                    <div class="h4 mb-0">{{ totalTeachers }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="ma-kpi h-100">
+                    <div class="small text-muted">Students</div>
+                    <div class="h4 mb-0">{{ totalStudents }}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ma-card overflow-hidden">
+            <div class="p-3 p-md-4 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Top teachers</h5>
+                <a href="{{ path('admin_teacher_list') }}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 ma-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Utilisateur</th>
+                            <th>Email</th>
+                            <th>Roles</th>
+                            <th class="pe-3 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for user in teachers %}
+                        <tr>
+                            <td class="ps-3 fw-semibold">{{ user.name|default('Sans nom') }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% for role in user.roles %}
+                                    <span class="badge bg-secondary me-1">{{ role|replace({'ROLE_': ''}) }}</span>
+                                {% endfor %}
+                            </td>
+                            <td class="pe-3 text-end">
+                                <a href="{{ path('admin_user_edit', {id: user.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-5">Aucun teacher trouve.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+{% endblock %}

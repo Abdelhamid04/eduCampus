@@ -1,0 +1,190 @@
+<nav class="navbar sidebar navbar-expand-xl navbar-dark bg-dark">
+	<style>
+		.sidebar {
+			height: 100vh;
+			overflow: hidden;
+		}
+
+		.sidebar .offcanvas.offcanvas-start {
+			height: 100vh !important;
+			overflow: hidden;
+		}
+
+		.sidebar .offcanvas-body {
+			display: block !important;
+			height: 100%;
+			max-height: 100vh;
+			overflow-y: auto;
+			overflow-x: hidden;
+			overscroll-behavior: contain;
+			padding-bottom: 1.25rem;
+			scrollbar-width: none;
+			-ms-overflow-style: none;
+		}
+
+		.sidebar .offcanvas-body::-webkit-scrollbar {
+			width: 0;
+			height: 0;
+		}
+
+		.sidebar .sidebar-content {
+			display: block !important;
+			min-height: auto;
+		}
+
+		.sidebar .navbar-brand-wrap {
+			width: 100%;
+			display: flex;
+			justify-content: center;
+			padding: 1rem 0 0.75rem;
+		}
+
+		.sidebar .navbar-brand {
+			display: inline-flex;
+			justify-content: center;
+			width: 100%;
+		}
+
+		.sidebar #navbar-sidebar {
+			width: 100%;
+			align-items: center;
+			gap: 0.45rem;
+		}
+
+		.sidebar #navbar-sidebar .nav-item {
+			width: 100%;
+			display: flex;
+			justify-content: center;
+		}
+
+		.sidebar #navbar-sidebar .rgb-nav {
+			width: 88%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
+			padding: 0.72rem 0.85rem;
+			border-radius: 12px;
+			position: relative;
+			background: rgba(255, 255, 255, 0.04);
+			overflow: hidden;
+		}
+
+		.sidebar #navbar-sidebar .rgb-nav i {
+			margin-right: 0 !important;
+		}
+
+		.sidebar #navbar-sidebar .rgb-nav::before {
+			content: "";
+			position: absolute;
+			inset: 0;
+			padding: 1px;
+			border-radius: inherit;
+			background: linear-gradient(120deg, #ff0080, #00e5ff, #8bff00, #ffd400, #ff0080);
+			background-size: 280% 280%;
+			animation: sidebarRgbMove 6s linear infinite;
+			-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+			-webkit-mask-composite: xor;
+			mask-composite: exclude;
+			pointer-events: none;
+			opacity: 0.9;
+		}
+
+		.sidebar #navbar-sidebar .rgb-nav:hover {
+			background: rgba(255, 255, 255, 0.07);
+			transform: translateY(-1px);
+		}
+
+		.sidebar #navbar-sidebar .rgb-nav.active {
+			background: rgba(59, 130, 246, 0.16);
+			color: #fff;
+		}
+
+		@keyframes sidebarRgbMove {
+			0% { background-position: 0% 50%; }
+			50% { background-position: 100% 50%; }
+			100% { background-position: 0% 50%; }
+		}
+	</style>
+
+	<!-- Navbar brand for xl START -->
+	<div class="navbar-brand-wrap">
+		<a class="navbar-brand" href="{{ path('admin_dashboard') }}">
+            <img
+                class="navbar-brand-item d-block mx-auto"
+                style="width: 150px; height: auto;"
+                src="{{ asset('build/images/logo-light.eb850868.png') }}"
+                alt="Smart Campus logo"
+            >
+        </a>
+	</div>
+	<!-- Navbar brand for xl END -->
+
+	<div class="offcanvas offcanvas-start flex-row custom-scrollbar h-100" data-bs-backdrop="true" tabindex="-1" id="offcanvasSidebar">
+		<div class="offcanvas-body sidebar-content d-flex flex-column bg-dark">
+
+			<!-- Sidebar menu START -->
+			<ul class="navbar-nav flex-column" id="navbar-sidebar">
+
+				<!-- Menu item 1 -->
+				<li class="nav-item"><a  href="{{ path('admin_dashboard') }}" class="nav-link rgb-nav active"><i class="bi bi-house fa-fw me-2"></i>Dashboard</a></li>
+
+				
+
+
+
+
+
+				<!-- Menu item 3 -->
+                <li class="nav-item">
+                    <a class="nav-link rgb-nav" href="{{ path('admin_student_list') }}">
+                        <i class="bi bi-mortarboard fa-fw me-2"></i>Students
+                    </a>
+                </li>
+
+				<!-- Menu item 4 -->
+				<li class="nav-item">
+					<a class="nav-link rgb-nav"  href="{{ path('admin_teacher_list') }}" role="button" aria-expanded="false">
+						<i class="bi bi-person-workspace fa-fw me-2"></i>Teachers
+					</a>
+				</li>
+
+                <li class="nav-item">
+                    <a class="nav-link rgb-nav" href="{{ path('app_cours_index') }}" role="button" aria-expanded="false">
+                        <i class="bi bi-journal-bookmark fa-fw me-2"></i>Cours
+                    </a>
+                </li>
+
+				<!-- Menu item: Examens -->
+				<li class="nav-item"> <a class="nav-link rgb-nav" href="{{ path('exam_index') }}"><i class="bi bi-patch-question fa-fw me-2"></i>Examens</a></li>
+
+
+
+				<!-- Menu item 5 -->
+				<li class="nav-item"> <a class="nav-link rgb-nav" href="{{ path('app_produit_index') }}"><i class="bi bi-shop-window fa-fw me-2"></i>Marketplace</a></li>
+
+				<!-- Menu item 6 -->
+				<li class="nav-item"> <a class="nav-link rgb-nav" href="{{ path('app_project_index') }}"><i class="bi bi-kanban fa-fw me-2"></i>Projets</a></li>
+				<li class="nav-item"> <a class="nav-link rgb-nav" href="{{ path('app_project_meeting_index') }}"><i class="bi bi-camera-video fa-fw me-2"></i>Meeting</a></li>
+				<li class="nav-item"> <a class="nav-link rgb-nav" href="{{ path('app_admin_event_index') }}"><i class="bi bi-calendar-event fa-fw me-2"></i>Evenements</a></li>
+				<li class="nav-item"> <a class="nav-link rgb-nav" href="{{ path('app_admin_club_index') }}"><i class="bi bi-people fa-fw me-2"></i>Clubs</a></li>
+
+				
+
+				
+			</ul>
+			<!-- Sidebar menu end -->
+
+			<!-- Sidebar footer START -->
+			<div class="px-3 pt-3 pb-3">
+				<div class="d-flex align-items-center justify-content-center text-primary-hover">
+						<a class="h5 mb-0 text-body" href="{{ path('app_logout') }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Sign out">
+							<i class="bi bi-power"></i>
+						</a>
+				</div>
+			</div>
+			<!-- Sidebar footer END -->
+
+		</div>
+	</div>
+</nav>

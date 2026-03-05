@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter TD{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    {% set chapitreId = app.request.query.get('chapitre') %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+                <div>
+                    <h1 class="h2 mb-1">Ajouter un TD</h1>
+                    <p class="text-muted mb-0">Renseignez les informations du TD et associez-le au cours/chapitre.</p>
+                </div>
+                <a href="{{ chapitreId ? path('app_td_index', {'chapitre': chapitreId}) : path('app_td_index') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Retour
+                </a>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <article class="ma-card p-3 p-md-4">
+                    {{ include('td/_form.html.twig', {'form': form, 'td': td}) }}
+                </article>
+            </div>
+
+            <div class="col-lg-4">
+                <aside class="ma-card p-3 p-md-4">
+                    <h6 class="mb-3">Conseils</h6>
+                    <ul class="small text-muted mb-0 ps-3">
+                        <li>Titre clair et descriptif.</li>
+                        <li>Description concise des objectifs.</li>
+                        <li>Le niveau et le domaine se remplissent automatiquement.</li>
+                        <li>Selectionnez un fichier valide avant validation.</li>
+                    </ul>
+                </aside>
+            </div>
+        </div>
+    </div>
+{% endblock %}

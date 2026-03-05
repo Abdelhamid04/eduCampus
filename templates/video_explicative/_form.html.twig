@@ -1,0 +1,200 @@
+{{ form_start(form, {
+    'attr': {
+        'id': 'video-form',
+        'novalidate': 'novalidate',
+        'data-default-niveau': form.vars.data and form.vars.data.cours ? (form.vars.data.cours.niveau|default('')) : '',
+        'data-default-domaine': form.vars.data and form.vars.data.cours ? (form.vars.data.cours.domaine|default('')) : ''
+    }
+}) }}
+    <div class="card">
+        <div class="card-body">
+            <div class="mb-3 {{ form.titre.vars.errors|length > 0 ? 'has-error' : '' }}">
+                {{ form_label(form.titre, null, {'label_attr': {'class': 'form-label' ~ (form.titre.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                {{ form_widget(form.titre, {'attr': {'class': 'form-control' ~ (form.titre.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                {% if form.titre.vars.errors|length > 0 %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.titre.vars.errors %}
+                            <i class="fas fa-exclamation-circle"></i> {{ error.message }}<br>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3 {{ form.urlVideo.vars.errors|length > 0 ? 'has-error' : '' }}">
+                {{ form_label(form.urlVideo, 'Lien video', {'label_attr': {'class': 'form-label' ~ (form.urlVideo.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                {{ form_widget(form.urlVideo, {'attr': {'class': 'form-control' ~ (form.urlVideo.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'https://www.youtube.com/embed/...'}}) }}
+                <small class="form-text text-muted">Renseignez une URL ou chargez un fichier video.</small>
+                {% if form.urlVideo.vars.errors|length > 0 %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.urlVideo.vars.errors %}
+                            <i class="fas fa-exclamation-circle"></i> {{ error.message }}<br>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3 {{ form.videoFileUpload.vars.errors|length > 0 ? 'has-error' : '' }}">
+                {{ form_label(form.videoFileUpload, 'Fichier video', {'label_attr': {'class': 'form-label' ~ (form.videoFileUpload.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                {{ form_widget(form.videoFileUpload, {'attr': {'class': 'form-control' ~ (form.videoFileUpload.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                {% if form.vars.data and form.vars.data.videoFile %}
+                    <small class="form-text text-muted d-block mt-1">
+                        Fichier actuel:
+                        <a href="{{ asset('uploads/videos/' ~ form.vars.data.videoFile) }}" target="_blank" rel="noopener">{{ form.vars.data.videoFile }}</a>
+                    </small>
+                {% endif %}
+                {% if form.videoFileUpload.vars.errors|length > 0 %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.videoFileUpload.vars.errors %}
+                            <i class="fas fa-exclamation-circle"></i> {{ error.message }}<br>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3 {{ form.description.vars.errors|length > 0 ? 'has-error' : '' }}">
+                {{ form_label(form.description, null, {'label_attr': {'class': 'form-label' ~ (form.description.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                {{ form_widget(form.description, {'attr': {'class': 'form-control' ~ (form.description.vars.errors|length > 0 ? ' is-invalid' : ''), 'rows': 4}}) }}
+                {% if form.description.vars.errors|length > 0 %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.description.vars.errors %}
+                            <i class="fas fa-exclamation-circle"></i> {{ error.message }}<br>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3 {{ form.cours.vars.errors|length > 0 ? 'has-error' : '' }}">
+                    {{ form_label(form.cours, null, {'label_attr': {'class': 'form-label' ~ (form.cours.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                    {{ form_widget(form.cours, {'attr': {'class': 'form-select' ~ (form.cours.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                    {% if form.cours.vars.errors|length > 0 %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.cours.vars.errors %}
+                                <i class="fas fa-exclamation-circle"></i> {{ error.message }}<br>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3 {{ form.chapitre.vars.errors|length > 0 ? 'has-error' : '' }}">
+                    {{ form_label(form.chapitre, null, {'label_attr': {'class': 'form-label' ~ (form.chapitre.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                    {{ form_widget(form.chapitre, {'attr': {'class': 'form-select' ~ (form.chapitre.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                    {% if form.chapitre.vars.errors|length > 0 %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.chapitre.vars.errors %}
+                                <i class="fas fa-exclamation-circle"></i> {{ error.message }}<br>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="video-cours-niveau" class="form-label">Niveau</label>
+                    <input
+                        id="video-cours-niveau"
+                        type="text"
+                        class="form-control"
+                        readonly
+                        value="{{ form.vars.data and form.vars.data.cours and form.vars.data.cours.niveau ? form.vars.data.cours.niveau : 'Niveau non defini' }}"
+                    >
+                    {{ form_widget(form.niveau, {'attr': {'class': 'd-none'}}) }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="video-cours-domaine" class="form-label">Domaine</label>
+                    <input
+                        id="video-cours-domaine"
+                        type="text"
+                        class="form-control"
+                        readonly
+                        value="{{ form.vars.data and form.vars.data.cours and form.vars.data.cours.domaine ? form.vars.data.cours.domaine : 'Domaine non defini' }}"
+                    >
+                </div>
+            </div>
+
+            <div class="mb-3 {{ form.dateCreation.vars.errors|length > 0 ? 'has-error' : '' }}">
+                {{ form_label(form.dateCreation, null, {'label_attr': {'class': 'form-label' ~ (form.dateCreation.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                {{ form_widget(form.dateCreation, {'attr': {'class': 'form-control' ~ (form.dateCreation.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                {% if form.dateCreation.vars.errors|length > 0 %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.dateCreation.vars.errors %}
+                            <i class="fas fa-exclamation-circle"></i> {{ error.message }}<br>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <button class="btn btn-primary">
+                <i class="bi bi-check-circle me-1"></i>{{ is_edit is defined ? 'Mettre a jour' : 'Creer video' }}
+            </button>
+        </div>
+    </div>
+{{ form_end(form) }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const formEl = document.getElementById('video-form');
+    const coursField = document.getElementById('{{ form.cours.vars.id }}');
+    const chapitreField = document.getElementById('{{ form.chapitre.vars.id }}');
+    const niveauHiddenField = document.getElementById('{{ form.niveau.vars.id }}');
+    const niveauField = document.getElementById('video-cours-niveau');
+    const domaineField = document.getElementById('video-cours-domaine');
+    const defaultNiveau = formEl ? (formEl.dataset.defaultNiveau || '').trim() : '';
+    const defaultDomaine = formEl ? (formEl.dataset.defaultDomaine || '').trim() : '';
+
+    function setMeta(niveau, domaine) {
+        const n = (niveau || defaultNiveau || 'Niveau non defini').trim();
+        const d = (domaine || defaultDomaine || 'Domaine non defini').trim();
+        if (niveauField) {
+            niveauField.value = n;
+        }
+        if (domaineField) {
+            domaineField.value = d;
+        }
+        if (niveauHiddenField) {
+            niveauHiddenField.value = n === 'Niveau non defini' ? '' : n;
+        }
+    }
+
+    function updateCourseMeta() {
+        if (!coursField) {
+            return;
+        }
+        const selected = coursField.options[coursField.selectedIndex];
+        const niveau = selected ? (selected.getAttribute('data-niveau') || '') : '';
+        const domaine = selected ? (selected.getAttribute('data-domaine') || '') : '';
+        setMeta(niveau, domaine);
+    }
+
+    function syncFromChapitre() {
+        if (!chapitreField) {
+            return;
+        }
+        const selectedChapitre = chapitreField.options[chapitreField.selectedIndex];
+        if (!selectedChapitre) {
+            return;
+        }
+
+        const chapitreCoursId = selectedChapitre.getAttribute('data-cours-id') || '';
+        const chapitreNiveau = selectedChapitre.getAttribute('data-niveau') || '';
+        const chapitreDomaine = selectedChapitre.getAttribute('data-domaine') || '';
+
+        if (chapitreCoursId && coursField) {
+            coursField.value = chapitreCoursId;
+        }
+        setMeta(chapitreNiveau, chapitreDomaine);
+    }
+
+    if (coursField) {
+        coursField.addEventListener('change', updateCourseMeta);
+    }
+    if (chapitreField) {
+        chapitreField.addEventListener('change', syncFromChapitre);
+    }
+
+    // Priority: chapitre metadata. Fallback to cours metadata.
+    if (chapitreField) {
+        syncFromChapitre();
+    }
+    if ((niveauField?.value || '').trim() === '' || (niveauField?.value || '').trim() === 'Niveau non defini') {
+        updateCourseMeta();
+    }
+});
+</script>

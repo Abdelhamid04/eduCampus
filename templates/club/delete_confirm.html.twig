@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supprimer club{% endblock %}
+
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <div class="ma-card border-danger">
+        <div class="card-body p-4">
+            <h1 class="h3 text-danger mb-2">Confirmer suppression club</h1>
+            <p class="mb-1">Voulez-vous supprimer ce club ?</p>
+            <p class="fw-semibold">"{{ club.name }}"</p>
+            <div class="d-flex gap-2 mt-3">
+                <form method="post" action="{{ path('app_admin_club_delete', {id: club.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete_club' ~ club.id) }}">
+                    <button type="submit" class="btn btn-danger">Confirmer</button>
+                </form>
+                <a href="{{ path('app_admin_club_index') }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

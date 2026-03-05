@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement en ligne{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+
+        <section class="ma-hero mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <h1 class="h2 mb-1">Paiement en ligne</h1>
+                <p class="text-muted mb-0">Finalisez votre paiement pour confirmer la commande.</p>
+            </div>
+            <a href="{{ path('app_marketplace_panier') }}" class="btn btn-light border">Retour au panier</a>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <article class="ma-card p-3 p-md-4">
+                    <h5 class="mb-3">Recapitulatif</h5>
+                    <div class="ma-kpi mb-2">
+                        <div class="small text-muted">Commande</div>
+                        <div class="h6 mb-0">
+                            {% if commande %}
+                                #{{ commande.id }}
+                            {% else %}
+                                En attente de validation
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="ma-kpi mb-2">
+                        <div class="small text-muted">Total</div>
+                        {% set total_tnd = amount_tnd is defined ? amount_tnd : (commande ? commande.total : 0) %}
+                        <div class="h6 mb-0 text-success">{{ total_tnd|number_format(2, '.', ',') }} TND</div>
+                        <div class="small text-muted mt-1">≈ {{ amount_usd|default(0)|number_format(2, '.', ',') }} USD</div>
+                        <div class="small text-muted">Taux: 1 TND = {{ tnd_to_usd_rate|default(0.32)|number_format(4, '.', ',') }} USD</div>
+                    </div>
+                    <div class="ma-kpi">
+                        <div class="small text-muted">Date</div>
+                        <div class="h6 mb-0">
+                            {% if commande and commande.dateCommande %}
+                                {{ commande.dateCommande|date('Y-m-d H:i') }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="col-lg-8">
+                <article class="ma-card p-3 p-md-4">
+                    <h5 class="mb-3">Informations de paiement</h5>
+                    <p class="text-muted mb-3">En cliquant sur "Payer", vous serez redirige vers la page securisee de Stripe.</p>
+                    <form method="post" action="{{ checkout_path|default(path('app_marketplace_panier')) }}" data-turbo="false">
+                        <button class="btn btn-primary">Payer</button>
+                    </form>
+                </article>
+            </div>
+        </div>
+    </div>
+{% endblock %}

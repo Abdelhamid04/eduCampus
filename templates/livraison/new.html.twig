@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Livraison{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <h1 class="h2 mb-1">Ajouter une livraison</h1>
+                <p class="text-muted mb-0">Creez une nouvelle fiche livraison.</p>
+            </div>
+            <a href="{{ path('app_livraison_index') }}" class="btn btn-light border">Retour liste</a>
+        </section>
+
+        <article class="ma-card p-3 p-md-4">
+            {{ include('livraison/_form.html.twig') }}
+        </article>
+    </div>
+{% endblock %}

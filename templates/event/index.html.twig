@@ -1,0 +1,206 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des evenements{% endblock %}
+
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+            <div>
+                <h1 class="h2 mb-1">Gestion des evenements</h1>
+                <p class="text-muted mb-0">CRUD evenements by clubs avec recherche et filtre dynamique.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span id="event-count-badge" class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                    {{ events|default([])|length }} evenement{{ events|default([])|length > 1 ? 's' : '' }}
+                </span>
+                <a href="{{ path('app_admin_event_new') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Nouveau evenement
+                </a>
+                <a href="{{ path('app_admin_club_index') }}" class="btn btn-light border">Clubs</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="ma-card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form id="event-filter-form" method="get" class="row g-2">
+                <div class="col-12 col-lg-5">
+                    <label for="event-search" class="form-label small text-muted mb-1">Recherche</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                        <input id="event-search" name="q" type="search" class="form-control border-start-0" value="{{ q|default('') }}" placeholder="Titre, description, lieu, club">
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="event-club-filter" class="form-label small text-muted mb-1">Club</label>
+                    <select id="event-club-filter" name="club" class="form-select">
+                        <option value="">Tous les clubs</option>
+                        {% for club in clubs|default([]) %}
+                            <option value="{{ club.id }}" {{ selectedClub is defined and selectedClub == club.id ? 'selected' : '' }}>{{ club.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label for="event-sort-filter" class="form-label small text-muted mb-1">Tri date</label>
+                    <select id="event-sort-filter" name="sort" class="form-select">
+                        <option value="DESC" {{ sort|default('DESC') == 'DESC' ? 'selected' : '' }}>Recent</option>
+                        <option value="ASC" {{ sort|default('DESC') == 'ASC' ? 'selected' : '' }}>Ancien</option>
+                    </select>
+                </div>
+                <div class="col-12 col-lg-2 d-flex align-items-end">
+                    <a id="event-reset-btn" href="{{ path('app_admin_event_index') }}" class="btn btn-outline-secondary w-100">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="ma-card">
+        <div class="card-body p-0">
+            {% if events|default([]) is empty %}
+                <div class="text-center py-5 px-3">
+                    <i class="bi bi-calendar-x fs-3 text-muted"></i>
+                    <h5 class="mt-2 mb-1">Aucun evenement</h5>
+                    <p class="text-muted mb-0">Ajoutez votre premier evenement.</p>
+                </div>
+            {% else %}
+                <div id="event-no-match" class="text-center py-5 px-3 d-none">
+                    <i class="bi bi-search fs-3 text-muted"></i>
+                    <h5 class="mt-2 mb-1">Aucun resultat</h5>
+                    <p class="text-muted mb-0">Modifiez vos filtres.</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 ma-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Titre</th>
+                                <th>Club</th>
+                                <th>Lieu</th>
+                                <th>Date debut</th>
+                                <th class="pe-3 text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="event-tbody">
+                            {% for event in events %}
+                                <tr
+                                    data-title="{{ event.title|lower|e('html_attr') }}"
+                                    data-club-id="{{ event.club.id }}"
+                                    data-club-name="{{ event.club.name|lower|e('html_attr') }}"
+                                    data-location="{{ event.location|default('')|lower|e('html_attr') }}"
+                                    data-desc="{{ event.description|default('')|striptags|lower|e('html_attr') }}"
+                                    data-start="{{ event.startsAt ? event.startsAt|date('U') : 0 }}"
+                                >
+                                    <td class="ps-3 fw-semibold">{{ event.title }}</td>
+                                    <td>{{ event.club.name }}</td>
+                                    <td>{{ event.location|default('-') }}</td>
+                                    <td class="text-nowrap text-muted">{{ event.startsAt ? event.startsAt|date('d/m/Y H:i') : '-' }}</td>
+                                    <td class="pe-3 text-end">
+                                        <a href="{{ path('app_admin_event_edit', {id: event.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                        <a href="{{ path('app_admin_event_delete_confirm', {id: event.id}) }}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('event-filter-form');
+            const searchInput = document.getElementById('event-search');
+            const clubSelect = document.getElementById('event-club-filter');
+            const sortSelect = document.getElementById('event-sort-filter');
+            const resetBtn = document.getElementById('event-reset-btn');
+            const tbody = document.getElementById('event-tbody');
+            const noMatch = document.getElementById('event-no-match');
+            const countBadge = document.getElementById('event-count-badge');
+            if (!form || !searchInput || !clubSelect || !sortSelect || !tbody) return;
+
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const basePath = '{{ path('app_admin_event_index') }}';
+
+            const normalize = function (v) { return (v || '').toString().trim().toLowerCase(); };
+            const updateCount = function (n) {
+                if (countBadge) countBadge.textContent = n + ' evenement' + (n > 1 ? 's' : '');
+            };
+            const updateUrl = function () {
+                const params = new URLSearchParams();
+                if (searchInput.value.trim()) params.set('q', searchInput.value.trim());
+                if (clubSelect.value) params.set('club', clubSelect.value);
+                if (sortSelect.value) params.set('sort', sortSelect.value);
+                const q = params.toString();
+                window.history.replaceState({}, '', q ? basePath + '?' + q : basePath);
+            };
+
+            const applyFilters = function () {
+                const q = normalize(searchInput.value);
+                const club = normalize(clubSelect.value);
+                const sort = sortSelect.value === 'ASC' ? 'ASC' : 'DESC';
+                const visible = [];
+
+                rows.forEach(function (row) {
+                    const blob = [
+                        normalize(row.getAttribute('data-title')),
+                        normalize(row.getAttribute('data-club-name')),
+                        normalize(row.getAttribute('data-location')),
+                        normalize(row.getAttribute('data-desc'))
+                    ].join(' ');
+                    const rowClub = normalize(row.getAttribute('data-club-id'));
+                    const matches = (!q || blob.includes(q)) && (!club || club === rowClub);
+                    row.classList.toggle('d-none', !matches);
+                    if (matches) visible.push(row);
+                });
+
+                visible.sort(function (a, b) {
+                    const aStart = parseInt(a.getAttribute('data-start') || '0', 10);
+                    const bStart = parseInt(b.getAttribute('data-start') || '0', 10);
+                    return sort === 'ASC' ? aStart - bStart : bStart - aStart;
+                });
+                visible.forEach(function (row) { tbody.appendChild(row); });
+
+                if (noMatch) noMatch.classList.toggle('d-none', visible.length !== 0);
+                updateCount(visible.length);
+                updateUrl();
+            };
+
+            let timer = null;
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(applyFilters, 180);
+            });
+            clubSelect.addEventListener('change', applyFilters);
+            sortSelect.addEventListener('change', applyFilters);
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                applyFilters();
+            });
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    searchInput.value = '';
+                    clubSelect.value = '';
+                    sortSelect.value = 'DESC';
+                    applyFilters();
+                });
+            }
+
+            applyFilters();
+        });
+    </script>
+{% endblock %}
+
+

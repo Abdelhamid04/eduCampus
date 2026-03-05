@@ -1,0 +1,263 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Manage Exams{% endblock %}
+
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+            <div>
+                <h1 class="h2 mb-1">Gestion des examens</h1>
+                <p class="text-muted mb-0">Admin panel pour creer, modifier et organiser les examens par cours.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                    {{ exams|length }} examen{{ exams|length > 1 ? 's' : '' }}
+                </span>
+                <a href="{{ path('app_cours_index') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Cours
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="ma-card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+                <div>
+                    <h2 class="h5 mb-1">Creer un examen</h2>
+                    <p class="text-muted mb-0">Choisissez le cours puis cliquez sur ajouter.</p>
+                </div>
+            </div>
+            <form id="create-exam-form" class="row g-2">
+                <div class="col-12 col-lg-8">
+                    <label for="create-exam-course" class="form-label small text-muted mb-1">Cours</label>
+                    <select id="create-exam-course" class="form-select" {% if courses is empty %}disabled{% endif %}>
+                        {% for course in courses %}
+                            <option value="{{ path('exam_create', {'courId': course.id}) }}">{{ course.titre }}</option>
+                        {% else %}
+                            <option value="">Aucun cours disponible</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-lg-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100" {% if courses is empty %}disabled{% endif %}>
+                        <i class="bi bi-plus-circle me-1"></i>Ajouter examen
+                    </button>
+                </div>
+            </form>
+            <hr />
+            <div class="mt-3">
+                <h3 class="h6 mb-2">Importer questions depuis Excel</h3>
+                <form action="{{ path('exam_import') }}" method="post" enctype="multipart/form-data" class="row g-2">
+                    <div class="col-12 col-lg-6">
+                        <label class="form-label small text-muted mb-1">Cours</label>
+                        <select name="cour" class="form-select" {% if courses is empty %}disabled{% endif %}>
+                            <option value="">-- Choisir un cours --</option>
+                            {% for course in courses %}
+                                <option value="{{ course.id }}">{{ course.titre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <label class="form-label small text-muted mb-1">Fichier Excel</label>
+                        <input type="file" name="file" accept=".xlsx,.xls,.csv" class="form-control" />
+                    </div>
+                    <div class="col-12 col-lg-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-outline-success w-100" {% if courses is empty %}disabled{% endif %}>
+                            <i class="bi bi-upload me-1"></i>Importer
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted">Format attendu: Question | OptA | OptB | OptC | OptD | Correct (A/B/C/D or 1-4)</small>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="ma-card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form id="exam-filter-form" class="row g-2">
+                <div class="col-12 col-lg-6">
+                    <label for="exam-search" class="form-label small text-muted mb-1">Recherche</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input
+                            id="exam-search"
+                            type="search"
+                            class="form-control border-start-0"
+                            placeholder="Titre ou nom du cours"
+                            value="{{ search|default('') }}"
+                        >
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="exam-filter-course" class="form-label small text-muted mb-1">Filtre cours</label>
+                    <select id="exam-filter-course" class="form-select">
+                        <option value="">Tous les cours</option>
+                        {% for course in courses %}
+                            <option value="{{ course.titre|lower }}">{{ course.titre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="exam-sort-date" class="form-label small text-muted mb-1">Tri date</label>
+                    <select id="exam-sort-date" class="form-select">
+                        <option value="DESC">Plus recentes</option>
+                        <option value="ASC">Plus anciennes</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="ma-card">
+        <div class="card-body p-0">
+            {% if exams is empty %}
+                <div class="text-center py-5 px-3">
+                    <i class="bi bi-inbox fs-3 text-muted"></i>
+                    <h5 class="mt-2 mb-1">Aucun examen trouve</h5>
+                    <p class="text-muted mb-0">Commencez par creer un examen pour un cours.</p>
+                </div>
+            {% else %}
+                <div id="exam-no-match" class="text-center py-5 px-3 d-none">
+                    <i class="bi bi-search fs-3 text-muted"></i>
+                    <h5 class="mt-2 mb-1">Aucun resultat</h5>
+                    <p class="text-muted mb-0">Essayez un autre mot-cle ou filtre.</p>
+                </div>
+                <div class="table-responsive">
+                    <table id="exam-table" class="table align-middle mb-0 ma-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Titre</th>
+                                <th>Cours</th>
+                                <th>Date</th>
+                                <th class="pe-3 text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exam-tbody">
+                            {% for exam in exams %}
+                                <tr
+                                    data-title="{{ exam.titre|lower|e('html_attr') }}"
+                                    data-course="{{ (exam.cours.titre ?? '-')|lower|e('html_attr') }}"
+                                    data-ts="{{ exam.dateCreation ? exam.dateCreation|date('U') : 0 }}"
+                                >
+                                    <td class="ps-3 fw-semibold">{{ exam.titre }}</td>
+                                    <td>{{ exam.cours.titre ?? '-' }}</td>
+                                    <td class="text-muted text-nowrap">{{ exam.dateCreation|date('d/m/Y') }}</td>
+                                    <td class="pe-3 text-end">
+                                        <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
+                                            <a href="{{ path('exam_list', {'courId': exam.cours.id}) }}" class="btn btn-sm btn-outline-secondary">Par cours</a>
+                                            <a href="{{ path('exam_edit', {'id': exam.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                            <a href="{{ path('exam_confirm_delete', {'id': exam.id}) }}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const createForm = document.getElementById('create-exam-form');
+            const createCourseSelect = document.getElementById('create-exam-course');
+            if (createForm && createCourseSelect) {
+                createForm.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    const targetUrl = createCourseSelect.value;
+                    if (targetUrl) {
+                        window.location.href = targetUrl;
+                    }
+                });
+            }
+
+            const filterForm = document.getElementById('exam-filter-form');
+            const searchInput = document.getElementById('exam-search');
+            const courseFilter = document.getElementById('exam-filter-course');
+            const sortSelect = document.getElementById('exam-sort-date');
+            const tbody = document.getElementById('exam-tbody');
+            const noMatch = document.getElementById('exam-no-match');
+            const countBadge = document.querySelector('.badge.bg-primary.bg-opacity-10.text-primary.px-3.py-2');
+
+            if (!filterForm || !searchInput || !courseFilter || !sortSelect || !tbody) {
+                return;
+            }
+
+            const allRows = Array.from(tbody.querySelectorAll('tr'));
+
+            const normalize = function (value) {
+                return (value || '').toString().trim().toLowerCase();
+            };
+
+            const updateCount = function (count) {
+                if (!countBadge) return;
+                countBadge.textContent = count + ' examen' + (count > 1 ? 's' : '');
+            };
+
+            const applyFilters = function () {
+                const q = normalize(searchInput.value);
+                const selectedCourse = normalize(courseFilter.value);
+                const sortDir = sortSelect.value === 'ASC' ? 'ASC' : 'DESC';
+
+                const visibleRows = [];
+                allRows.forEach(function (row) {
+                    const title = normalize(row.getAttribute('data-title'));
+                    const course = normalize(row.getAttribute('data-course'));
+                    const matchSearch = !q || title.includes(q) || course.includes(q);
+                    const matchCourse = !selectedCourse || course === selectedCourse;
+                    const show = matchSearch && matchCourse;
+                    row.classList.toggle('d-none', !show);
+                    if (show) visibleRows.push(row);
+                });
+
+                visibleRows.sort(function (a, b) {
+                    const aTs = parseInt(a.getAttribute('data-ts') || '0', 10);
+                    const bTs = parseInt(b.getAttribute('data-ts') || '0', 10);
+                    return sortDir === 'ASC' ? aTs - bTs : bTs - aTs;
+                });
+                visibleRows.forEach(function (row) {
+                    tbody.appendChild(row);
+                });
+
+                if (noMatch) {
+                    noMatch.classList.toggle('d-none', visibleRows.length !== 0);
+                }
+                updateCount(visibleRows.length);
+            };
+
+            let timer = null;
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(applyFilters, 180);
+            });
+            courseFilter.addEventListener('change', applyFilters);
+            sortSelect.addEventListener('change', applyFilters);
+            filterForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                applyFilters();
+            });
+
+            applyFilters();
+        });
+    </script>
+{% endblock %}
+
+

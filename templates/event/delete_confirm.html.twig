@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supprimer evenement{% endblock %}
+
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <div class="ma-card border-danger">
+        <div class="card-body p-4">
+            <h1 class="h3 text-danger mb-2">Confirmer suppression evenement</h1>
+            <p class="mb-1">Voulez-vous supprimer cet evenement ?</p>
+            <p class="fw-semibold">"{{ event.title }}"</p>
+            <div class="d-flex gap-2 mt-3">
+                <form method="post" action="{{ path('app_admin_event_delete', {id: event.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete_event' ~ event.id) }}">
+                    <button type="submit" class="btn btn-danger">Confirmer</button>
+                </form>
+                <a href="{{ path('app_admin_event_index') }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

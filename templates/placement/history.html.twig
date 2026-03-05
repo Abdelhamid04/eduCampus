@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des tests{% endblock %}
+
+{% block body %}
+<h1>Historique des tests de niveau</h1>
+
+{% if results is empty %}
+    <p>Aucun résultat enregistré.</p>
+    <a href="{{ path('placement_test') }}" class="btn btn-primary">Passer le test</a>
+{% else %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Langue</th>
+                <th>Score (%)</th>
+                <th>Niveau estimé</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in results %}
+                <tr>
+                    <td>{{ r.takenAt ? r.takenAt|date('Y-m-d H:i') : '' }}</td>
+                    <td>{{ r.language }}</td>
+                    <td>{{ r.score }}</td>
+                    <td>{{ r.levelEstimated ?: '-' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+
+<a href="{{ path('home') }}" class="btn btn-secondary">Retour</a>
+{% endblock %}

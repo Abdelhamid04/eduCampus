@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Commandes{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .chart-shell {
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            min-height: 320px;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Marketplace admin</span>
+                    <span class="ma-chip">Statistiques commandes</span>
+                </div>
+                <h1 class="h2 mb-1">Dashboard commandes</h1>
+                <p class="text-muted mb-0">Vue des volumes, revenus et produits les plus commandes.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ path('app_commande_index') }}" class="btn btn-light border">Liste commandes</a>
+                <a href="{{ path('app_stats_produits') }}" class="btn btn-outline-primary">Stats produits</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="ma-kpi h-100">
+                <div class="small text-muted">Total commandes</div>
+                <div class="h4 mb-0">{{ total_orders }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ma-kpi h-100">
+                <div class="small text-muted">Revenu total</div>
+                <div class="h4 mb-0">{{ total_revenue|number_format(2, ',', ' ') }} DT</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ma-kpi h-100">
+                <div class="small text-muted">Panier moyen</div>
+                <div class="h4 mb-0">{{ avg_basket|number_format(2, ',', ' ') }} DT</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-4 mb-4">
+        <div class="col-xl-7">
+            <article class="ma-card p-3 p-md-4">
+                <h5 class="mb-3">Tendance 6 derniers mois</h5>
+                <div class="chart-shell">
+                    {{ render_chart(monthly_chart, {'class': 'w-100', 'style': 'min-height: 290px;'}) }}
+                </div>
+            </article>
+        </div>
+        <div class="col-xl-5">
+            <article class="ma-card p-3 p-md-4">
+                <h5 class="mb-3">Top produits commandes</h5>
+                <div class="chart-shell">
+                    {{ render_chart(top_products_chart, {'class': 'w-100', 'style': 'min-height: 290px;'}) }}
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="ma-card overflow-hidden">
+        <div class="p-3 p-md-4 border-bottom">
+            <h5 class="mb-0">Top produits (detail)</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table mb-0 ma-table">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Produit</th>
+                        <th>Quantite totale</th>
+                        <th class="pe-3">CA estime</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for p in top_products %}
+                    <tr>
+                        <td class="ps-3">{{ p.nom }}</td>
+                        <td>{{ p.qty }}</td>
+                        <td class="pe-3 fw-semibold text-success">{{ p.revenue|number_format(2, ',', ' ') }} DT</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">Aucune commande pour le moment.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

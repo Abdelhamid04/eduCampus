@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-start gap-3 position-relative">
+                <div>
+                    <h1 class="h2 mb-1">Commande #{{ commande.id }}</h1>
+                    <p class="text-muted mb-0">Fiche detaillee de la commande.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('app_commande_edit', {'id': commande.id}) }}" class="btn btn-outline-primary">Modifier</a>
+                    {% if livraison %}
+                        <a href="{{ path('app_livraison_show', {'id': livraison.id}) }}" class="btn btn-outline-info">Voir livraison</a>
+                    {% else %}
+                        <a href="{{ path('app_livraison_index') }}" class="btn btn-outline-info">Livraisons</a>
+                    {% endif %}
+                    <a href="{{ path('app_commande_index') }}" class="btn btn-light border">Retour liste</a>
+                </div>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <article class="ma-card p-3 p-md-4">
+                    <h5 class="mb-3">Resume</h5>
+                    <div class="ma-kpi mb-2">
+                        <div class="small text-muted">ID</div>
+                        <div class="h6 mb-0">#{{ commande.id }}</div>
+                    </div>
+                    <div class="ma-kpi mb-2">
+                        <div class="small text-muted">Total</div>
+                        <div class="h5 mb-0 text-success">{{ commande.total }} DT</div>
+                    </div>
+                    <div class="ma-kpi">
+                        <div class="small text-muted">Date</div>
+                        <div class="h6 mb-0">{{ commande.dateCommande ? commande.dateCommande|date('d/m/Y H:i') : '-' }}</div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="col-lg-7">
+                <article class="ma-card p-3 p-md-4 mb-4">
+                    <h5 class="mb-3">Produits</h5>
+                    {% if commande.produits is not empty %}
+                        <ul class="list-group list-group-flush">
+                            {% for item in commande.produits %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% if item.image is defined and item.image %}
+                                            <img src="{{ asset('uploads/' ~ item.image) }}" alt="" class="ma-thumb">
+                                        {% else %}
+                                            <div class="d-flex align-items-center justify-content-center ma-thumb bg-light">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <span>{{ item.nom is defined ? item.nom : item }}</span>
+                                    </div>
+                                    {% if item.quantite is defined %}
+                                        <span class="badge bg-secondary">x{{ item.quantite }}</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-muted">Aucun produit.</div>
+                    {% endif %}
+                </article>
+
+                <article class="ma-card p-3 p-md-4 border-danger">
+                    <h6 class="text-danger mb-2">Zone sensible</h6>
+                    <p class="text-muted mb-3">La suppression est definitive.</p>
+                    {{ include('commande/_delete_form.html.twig') }}
+                </article>
+            </div>
+        </div>
+    </div>
+{% endblock %}

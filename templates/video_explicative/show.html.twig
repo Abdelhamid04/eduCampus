@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Video {{ video.titre }}{% endblock %}
+
+{% block body %}
+    {% set can_manage = is_granted('ROLE_ADMIN') or is_granted('ROLE_TEACHER') %}
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">{{ video.titre }}</h1>
+            <div class="d-flex gap-2">
+                {% if can_manage %}
+                    <a href="{{ path('app_video_edit', {'id': video.id}) }}" class="btn btn-outline-warning">Modifier</a>
+                {% endif %}
+                <a href="{{ path('app_video_index', video.chapitre ? {'chapitre': video.chapitre.id} : {}) }}" class="btn btn-outline-secondary">Retour</a>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Lecteur video</h5>
+                {% if video.videoFile %}
+                    <video controls style="width:100%; max-height:520px;" preload="metadata">
+                        <source src="{{ asset('uploads/videos/' ~ video.videoFile) }}">
+                        Votre navigateur ne supporte pas la lecture video.
+                    </video>
+                {% elseif video.urlVideo %}
+                    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;">
+                        <iframe
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
+                            src="{{ video.urlVideo }}"
+                            title="{{ video.titre }}"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Aucune source video.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <tbody>
+                    <tr><th style="width:220px;">ID</th><td>{{ video.id }}</td></tr>
+                    <tr><th>Titre</th><td>{{ video.titre }}</td></tr>
+                    <tr><th>Description</th><td>{{ video.description }}</td></tr>
+                    <tr><th>Niveau</th><td>{{ video.niveau|default('-') }}</td></tr>
+                    <tr><th>Cours</th><td>{{ video.cours ? video.cours.titre : '-' }}</td></tr>
+                    <tr><th>Chapitre</th><td>{{ video.chapitre ? video.chapitre.titre : '-' }}</td></tr>
+                    <tr>
+                        <th>Fichier video</th>
+                        <td>
+                            {% if video.videoFile %}
+                                <a href="{{ asset('uploads/videos/' ~ video.videoFile) }}" target="_blank" rel="noopener">Telecharger</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>URL video</th>
+                        <td>
+                            {% if video.urlVideo %}
+                                <a href="{{ video.urlVideo }}" target="_blank" rel="noopener">{{ video.urlVideo }}</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr><th>Date creation</th><td>{{ video.dateCreation ? video.dateCreation|date('d/m/Y H:i:s') : '-' }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Projets{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .project-card-ma {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #fff;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        .project-card-ma:hover {
+            transform: translateY(-3px);
+            border-color: #c7d2fe;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .badge-status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-status-late {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+    </style>
+{% endblock %}
+
+{% block body %}
+{% set isStaff = is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN') %}
+{% set total = projects|length %}
+{% set activeCount = 0 %}
+{% set lateCount = 0 %}
+{% for p in projects %}
+    {% if p.deadline and p.deadline < date() %}
+        {% set lateCount = lateCount + 1 %}
+    {% else %}
+        {% set activeCount = activeCount + 1 %}
+    {% endif %}
+{% endfor %}
+
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Projets</span>
+                    <span class="ma-chip">{{ total }} projet{{ total > 1 ? 's' : '' }}</span>
+                    <span class="ma-chip">{{ activeCount }} actif{{ activeCount > 1 ? 's' : '' }}</span>
+                    <span class="ma-chip">{{ lateCount }} echu{{ lateCount > 1 ? 's' : '' }}</span>
+                </div>
+                <h1 class="h2 mb-1">{{ isStaff ? 'Pilotage des projets' : 'Espace projets etudiants' }}</h1>
+                <p class="text-muted mb-0">
+                    {{ isStaff
+                        ? 'Creez, organisez et suivez les rendus des etudiants.'
+                        : 'Explorez les sujets, suivez vos deadlines et deposez vos livrables.' }}
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if isStaff %}
+                    <div class="d-flex flex-column gap-2">
+                        <a href="{{ path('app_project_new') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i>Creer un projet
+                        </a>
+                        <a href="{{ path('app_project_mailing') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-envelope-paper me-1"></i>Envoyer mail
+                        </a>
+                        <a href="{{ path('app_project_meeting_index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-camera-video me-1"></i>Video meeting
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="ma-card p-3 p-md-4 mb-4">
+        <form id="project-filter-form" class="row g-2" method="get">
+            <div class="col-12 col-lg-6">
+                <label for="project-search" class="form-label small text-muted mb-1">Recherche</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input id="project-search" type="search" class="form-control border-start-0" placeholder="Titre ou description du projet">
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label for="project-status" class="form-label small text-muted mb-1">Statut</label>
+                <select id="project-status" class="form-select">
+                    <option value="">Tous</option>
+                    <option value="actif">Actif</option>
+                    <option value="echu">Echu</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label for="project-sort" class="form-label small text-muted mb-1">Tri</label>
+                <select id="project-sort" class="form-select">
+                    <option value="deadline-asc">Deadline proche</option>
+                    <option value="deadline-desc">Deadline lointaine</option>
+                    <option value="title-asc">Titre A-Z</option>
+                    <option value="title-desc">Titre Z-A</option>
+                </select>
+            </div>
+        </form>
+    </section>
+
+    {% if projects|length > 0 %}
+        <div id="project-no-match" class="ma-empty text-center py-5 px-3 mb-4 d-none">
+            <i class="bi bi-search fs-2 text-muted"></i>
+            <h5 class="mt-2 mb-1">Aucun resultat</h5>
+            <p class="text-muted mb-0">Essayez un autre filtre ou une autre recherche.</p>
+        </div>
+
+        <div class="row g-4" id="project-grid">
+            {% for project in projects %}
+                {% set isLate = project.deadline and project.deadline < date() %}
+                {% set desc = project.description ? project.description|striptags : '' %}
+                <div
+                    class="col-xl-4 col-md-6 project-col"
+                    data-title="{{ project.title|lower|e('html_attr') }}"
+                    data-desc="{{ desc|lower|e('html_attr') }}"
+                    data-status="{{ isLate ? 'echu' : 'actif' }}"
+                    data-deadline="{{ project.deadline ? project.deadline|date('U') : 9999999999 }}"
+                >
+                    <article class="project-card-ma h-100 p-3 p-md-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h5 class="mb-0">{{ project.title }}</h5>
+                            <span class="badge {{ isLate ? 'badge-status-late' : 'badge-status-active' }}">{{ isLate ? 'Echu' : 'Actif' }}</span>
+                        </div>
+
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-clock me-1"></i>
+                            Deadline: {{ project.deadline ? project.deadline|date('d/m/Y H:i') : 'Non definie' }}
+                        </div>
+
+                        <p class="text-muted mb-3">
+                            {{ desc ? (desc|length > 140 ? desc|slice(0, 140) ~ '...' : desc) : 'Aucune description pour ce projet.' }}
+                        </p>
+
+                        <div class="mt-auto d-flex flex-wrap gap-2">
+                            <a href="{{ path('app_project_show', {id: project.id}) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Voir
+                            </a>
+                            {% if isStaff %}
+                                <a href="{{ path('app_project_submissions', {id: project.id}) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-collection me-1"></i>Soumissions
+                                </a>
+                                <a href="{{ path('app_project_edit', {id: project.id}) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-pencil me-1"></i>Modifier
+                                </a>
+                                <a href="{{ path('app_project_delete_confirm', {id: project.id}) }}" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i>Supprimer
+                                </a>
+                            {% else %}
+                                <a href="{{ path('app_project_submit', {id: project.id}) }}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-send me-1"></i>Soumettre
+                                </a>
+                                <a href="{{ path('app_project_meeting_room', {room: 'project-' ~ project.id}) }}" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-camera-video me-1"></i>Meeting
+                                </a>
+                            {% endif %}
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="ma-empty text-center py-5 px-3">
+            <i class="bi bi-folder2-open fs-2 text-muted"></i>
+            <h5 class="mt-2 mb-1">Aucun projet disponible</h5>
+            <p class="text-muted mb-3">{{ isStaff ? 'Commencez par creer un projet.' : 'Aucun projet publie pour le moment.' }}</p>
+            {% if isStaff %}
+                <a href="{{ path('app_project_new') }}" class="btn btn-primary">Creer un projet</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.getElementById('project-search');
+            const statusSelect = document.getElementById('project-status');
+            const sortSelect = document.getElementById('project-sort');
+            const grid = document.getElementById('project-grid');
+            const noMatch = document.getElementById('project-no-match');
+            if (!searchInput || !statusSelect || !sortSelect || !grid) return;
+
+            const cards = Array.from(grid.querySelectorAll('.project-col'));
+            const normalize = function (v) { return (v || '').toString().trim().toLowerCase(); };
+
+            const applyFilters = function () {
+                const q = normalize(searchInput.value);
+                const status = normalize(statusSelect.value);
+                const sort = sortSelect.value || 'deadline-asc';
+                const visible = [];
+
+                cards.forEach(function (card) {
+                    const blob = normalize(card.getAttribute('data-title')) + ' ' + normalize(card.getAttribute('data-desc'));
+                    const cardStatus = normalize(card.getAttribute('data-status'));
+                    const match = (!q || blob.includes(q)) && (!status || status === cardStatus);
+                    card.classList.toggle('d-none', !match);
+                    if (match) visible.push(card);
+                });
+
+                visible.sort(function (a, b) {
+                    if (sort === 'title-asc') return normalize(a.getAttribute('data-title')).localeCompare(normalize(b.getAttribute('data-title')));
+                    if (sort === 'title-desc') return normalize(b.getAttribute('data-title')).localeCompare(normalize(a.getAttribute('data-title')));
+                    const aDeadline = parseInt(a.getAttribute('data-deadline') || '0', 10);
+                    const bDeadline = parseInt(b.getAttribute('data-deadline') || '0', 10);
+                    return sort === 'deadline-desc' ? bDeadline - aDeadline : aDeadline - bDeadline;
+                });
+
+                visible.forEach(function (card) { grid.appendChild(card); });
+                if (noMatch) noMatch.classList.toggle('d-none', visible.length !== 0);
+            };
+
+            let timer = null;
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(applyFilters, 180);
+            });
+            statusSelect.addEventListener('change', applyFilters);
+            sortSelect.addEventListener('change', applyFilters);
+            applyFilters();
+        });
+    </script>
+{% endblock %}

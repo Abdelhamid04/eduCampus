@@ -1,0 +1,5 @@
+#[Route('/course/added', name: 'course_added')]
+public function added(): Response
+{
+    return $this->render('course/added.html.twig');
+}

@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Confirm Delete{% endblock %}
+
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+            <div>
+                <h1 class="h2 mb-1 text-danger">Supprimer un examen</h1>
+                <p class="text-muted mb-0">Cette action supprimera le quiz de maniere definitive.</p>
+            </div>
+            <a href="{{ path('exam_index') }}" class="btn btn-light border">
+                <i class="bi bi-arrow-left me-1"></i>Retour aux examens
+            </a>
+        </div>
+    </section>
+
+    <div class="ma-card border-danger">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-start gap-3">
+                <div class="icon-lg bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center">
+                    <i class="bi bi-exclamation-triangle fs-4"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h2 class="h4 mb-2">Confirmer la suppression</h2>
+                    <p class="mb-1">Voulez-vous vraiment supprimer ce quiz ?</p>
+                    <p class="fw-semibold mb-0">"{{ exam.titre }}"</p>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <form method="post" action="{{ path('exam_delete', {'id': exam.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ exam.id) }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Confirmer
+                    </button>
+                </form>
+                <a href="{{ path('exam_index') }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

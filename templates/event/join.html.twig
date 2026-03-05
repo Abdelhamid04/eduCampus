@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rejoindre evenement{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Inscription</span>
+                    <span class="ma-chip">{{ event.club.name }}</span>
+                </div>
+                <h1 class="h2 mb-1">Rejoindre: {{ event.title }}</h1>
+                <p class="text-muted mb-0">{{ event.startsAt ? event.startsAt|date('d/m/Y H:i') : '-' }} - {{ event.location|default('Lieu non defini') }}</p>
+            </div>
+            <a href="{{ path('app_event_index') }}" class="btn btn-light border">
+                <i class="bi bi-arrow-left me-1"></i>Retour evenements
+            </a>
+        </div>
+    </section>
+
+    <section class="ma-card p-3 p-md-4">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    {{ form_label(form.firstName, 'Nom', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                    {{ form_widget(form.firstName, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.firstName) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_label(form.lastName, 'Prenom', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                    {{ form_widget(form.lastName, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.lastName) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_label(form.phoneNumber, 'Numero telephone', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                    {{ form_widget(form.phoneNumber, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.phoneNumber) }}
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2-circle me-1"></i>Valider inscription
+                </button>
+                <a href="{{ path('app_event_index') }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+</div>
+{% endblock %}
+

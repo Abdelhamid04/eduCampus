@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ produit.nom }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .product-show-admin {
+            --ps-bg-1: #f5f7fb;
+            --ps-bg-2: #eaf0ff;
+        }
+
+        .ps-hero {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 1.4rem;
+            background: radial-gradient(circle at 18% 18%, var(--ps-bg-2), var(--ps-bg-1) 45%, #f8fafc 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ps-hero::after {
+            content: "";
+            position: absolute;
+            right: -65px;
+            top: -65px;
+            width: 180px;
+            height: 180px;
+            border-radius: 999px;
+            background: linear-gradient(145deg, rgba(30, 78, 216, .18), rgba(14, 165, 233, .10));
+            pointer-events: none;
+        }
+
+        .ps-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .ps-image {
+            width: 100%;
+            max-height: 360px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .ps-kpi {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: #f8fafc;
+            padding: .85rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 product-show-admin">
+    <section class="ps-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-start gap-3 position-relative">
+            <div>
+                <h1 class="h2 mb-1">{{ produit.nom }}</h1>
+                <p class="text-muted mb-0">Fiche detaillee du produit #{{ produit.id }}</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" class="btn btn-outline-primary">Modifier</a>
+                <a href="{{ path('app_produit_index') }}" class="btn btn-light border">Retour liste</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <article class="ps-card p-3">
+                {% if produit.image %}
+                    <img src="{{ asset('uploads/' ~ produit.image) }}" alt="{{ produit.nom }}" class="ps-image">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center ps-image bg-light text-muted">
+                        Aucune image disponible
+                    </div>
+                {% endif %}
+            </article>
+        </div>
+
+        <div class="col-lg-7">
+            <article class="ps-card p-3 p-md-4 mb-4">
+                <h5 class="mb-3">Informations</h5>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="ps-kpi">
+                            <div class="small text-muted">Prix</div>
+                            <div class="h5 mb-0 text-success">{{ produit.prix }} DT</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="ps-kpi">
+                            <div class="small text-muted">Type</div>
+                            <div class="h6 mb-0">{{ produit.type ?: '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="ps-kpi">
+                            <div class="small text-muted">Categorie</div>
+                            <div class="h6 mb-0">{{ produit.categorie ?: '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="mb-2">Description</h6>
+                <p class="text-muted mb-0">{{ produit.description ?: 'Aucune description.' }}</p>
+            </article>
+
+            <article class="ps-card p-3 p-md-4 border-danger">
+                <h6 class="text-danger mb-2">Zone sensible</h6>
+                <p class="text-muted mb-3">La suppression est definitive.</p>
+                <form method="post" action="{{ path('app_produit_delete', {'id': produit.id}) }}" onsubmit="return confirm('Supprimer ce produit ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ produit.id) }}">
+                    <button class="btn btn-danger">Supprimer produit</button>
+                </form>
+            </article>
+        </div>
+    </div>
+</div>
+{% endblock %}

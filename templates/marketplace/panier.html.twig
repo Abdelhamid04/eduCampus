@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon panier{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Marketplace</span>
+                    <span class="ma-chip">Panier</span>
+                    <span class="ma-chip">{{ paniers|length }} article{{ paniers|length > 1 ? 's' : '' }}</span>
+                </div>
+                <h1 class="h2 mb-1">Mon panier</h1>
+                <p class="text-muted mb-0">Ajustez les quantites puis finalisez la commande.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ path('marketplace') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Continuer mes achats
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {% if paniers is not empty %}
+        <section class="ma-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 ma-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Produit</th>
+                            <th>Quantite</th>
+                            <th>Prix</th>
+                            <th class="pe-3 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for panier in paniers %}
+                            <tr>
+                                <td class="ps-3 fw-semibold">{{ panier.produit ? panier.produit.nom : '-' }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <form method="post" action="{{ path('app_panier_quantity', {'id': panier.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('qty_panier' ~ panier.id) }}">
+                                            <input type="hidden" name="delta" value="-1">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit">-</button>
+                                        </form>
+
+                                        <form method="post" action="{{ path('app_panier_quantity', {'id': panier.id}) }}" class="d-flex align-items-center gap-2">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('qty_panier' ~ panier.id) }}">
+                                            <input type="number" name="quantite" min="1" value="{{ panier.quantite }}" class="form-control form-control-sm" style="max-width: 84px;">
+                                            <button class="btn btn-sm btn-outline-primary" type="submit">OK</button>
+                                        </form>
+
+                                        <form method="post" action="{{ path('app_panier_quantity', {'id': panier.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('qty_panier' ~ panier.id) }}">
+                                            <input type="hidden" name="delta" value="1">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit">+</button>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td class="fw-semibold text-success">{{ panier.produit ? panier.produit.prix : '-' }}{% if panier.produit %} DT{% endif %}</td>
+                                <td class="pe-3 text-end">
+                                    <form method="post" action="{{ path('app_panier_delete', {'id': panier.id}) }}" onsubmit="return confirm('Supprimer ce produit du panier ?');" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ panier.id) }}">
+                                        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="ma-card p-3 p-md-4 mt-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="h5 mb-0">Total: <span class="text-success">{{ total|default(0) }} DT</span></div>
+            <a href="{{ path('app_commande_new', { from_panier: 1 }) }}" class="btn btn-primary">
+                <i class="bi bi-credit-card me-1"></i>Commander
+            </a>
+        </section>
+    {% else %}
+        <div class="ma-empty text-center py-5 px-3">
+            <i class="bi bi-cart-x fs-2 text-muted"></i>
+            <h5 class="mt-2 mb-1">Votre panier est vide</h5>
+            <p class="text-muted mb-3">Ajoutez des produits depuis le marketplace.</p>
+            <a href="{{ path('marketplace') }}" class="btn btn-primary">Aller au marketplace</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

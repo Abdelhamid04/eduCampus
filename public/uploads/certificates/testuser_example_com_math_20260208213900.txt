@@ -1,0 +1,6 @@
+Certificate of Completion
+
+Student: testuser@example.com
+Subject: math
+Score: 100%
+Date: 2026-02-08 21:39:00

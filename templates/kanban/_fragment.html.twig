@@ -1,0 +1,119 @@
+{# Kanban fragment: expects `project` and `tasks` variables #}
+
+{% if is_granted('ROLE_STUDENT') %}
+    <form method="post" action="{{ path('app_kanban_new', {id: project.id}) }}" class="mb-4 needs-validation" novalidate>
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="mb-2">
+            <input type="text" name="title" class="form-control" placeholder="Titre de la tache" required>
+        </div>
+
+        <button class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Ajouter
+        </button>
+    </form>
+{% endif %}
+
+<div class="row g-4">
+    {% set columns = {'todo':'A faire','inprogress':'En cours','done':'Termine'} %}
+
+    {% for key, label in columns %}
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-light fw-bold text-center">
+                    {{ label }}
+                </div>
+                <div class="list-group list-group-flush kanban-column p-2" data-status="{{ key }}" ondragover="event.preventDefault()" style="min-height:200px;">
+                    {% set found = false %}
+                    {% for t in tasks %}
+                        {% if t.status == key %}
+                            {% set found = true %}
+                            <div class="list-group-item kanban-card mb-2 rounded shadow-sm" draggable="true" data-id="{{ t.id }}">
+                                <strong>{{ t.title }}</strong>
+                                <div class="small text-muted mb-1">
+                                    {{ kanban_student_emails[t.id]|default('Utilisateur supprime') }} - {{ t.createdAt ? t.createdAt|date('Y-m-d H:i') : '' }}
+                                </div>
+                                {% if t.description %}
+                                    <p class="mb-0">{{ t.description|e }}</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if not found %}
+                        <div class="text-center text-muted py-3">
+                            <i class="bi bi-info-circle me-1"></i>Aucune tache
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<script>
+(function(){
+    const token = '{{ csrf_token('kanban_reorder') }}';
+    let dragEl = null;
+
+    function onDragStart(e){
+        dragEl = this;
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', this.dataset.id); } catch(err){}
+        this.classList.add('dragging');
+    }
+
+    function onDragEnd(e){
+        sendOrder();
+    }
+
+    function onDrop(e){
+        e.preventDefault();
+        if(dragEl){
+            const empty = this.querySelector('.text-muted');
+            if(empty) empty.remove();
+            this.appendChild(dragEl);
+        }
+    }
+
+    function sendOrder(){
+        const columns = document.querySelectorAll('.kanban-column');
+        const payload = {_token: token, tasks: []};
+
+        columns.forEach(col=>{
+            const status = col.dataset.status;
+            let pos = 1;
+            col.querySelectorAll('.kanban-card').forEach(card=>{
+                payload.tasks.push({id: card.dataset.id, status: status, position: pos});
+                pos++;
+            });
+        });
+
+        fetch('{{ path('app_kanban_reorder') }}', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(payload),
+        }).then(r=>r.json()).then(data=>{
+            if(!data.ok) console.error('Reorder failed', data);
+        }).catch(err=>console.error(err));
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+        document.querySelectorAll('.kanban-card').forEach(card=>{
+            card.addEventListener('dragstart', onDragStart);
+            card.addEventListener('dragend', onDragEnd);
+        });
+        document.querySelectorAll('.kanban-column').forEach(col=>{
+            col.addEventListener('dragover', e=>e.preventDefault());
+            col.addEventListener('drop', onDrop);
+        });
+    });
+})();
+</script>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<title>Smart Campus</title>
+		<link rel="icon" type="image/png" href="{{ asset('build/images/logo-light.eb850868.png') }}">
+
+
+		{% block stylesheets %}
+			{{ encore_entry_link_tags('app') }}
+
+		{% endblock %}
+
+
+	</head>
+	<body>
+		{% set currentPath = app.request.pathinfo %}
+		{% set hasAdminSidebar = app.user and (is_granted('ROLE_ADMIN') or ((currentPath starts with '/project') and is_granted('ROLE_TEACHER'))) %}
+		{% set pageContentClass = hasAdminSidebar ? 'has-admin-sidebar' : (app.user ? 'no-admin-sidebar' : 'guest-layout') %}
+		<style>
+
+			@media(min-width: 1200px) {
+				.page-content.no-admin-sidebar {
+					margin-left: 0 !important;
+				}
+
+				.page-content.guest-layout {
+					margin-left: 0 !important;
+				}
+			}
+
+			.page-content.no-admin-sidebar .page-content-wrapper {
+				margin: 0;
+				border-radius: 0;
+				min-height: 100vh;
+			}
+
+			.page-content.guest-layout {
+				min-height: 100vh;
+			}
+		</style>
+
+		<div class="page-content {{ pageContentClass }}">
+			{% if app.user %}
+				{% set path = currentPath %}
+				{% set isExamPage = path starts with '/exam' %}
+				{% set isProjectPage = path starts with '/project' %}
+				{% set isCoursPage = path starts with '/cours' %}
+				{% set isProjectStaffPage = isProjectPage and (is_granted('ROLE_ADMIN') or is_granted('ROLE_TEACHER')) %}
+
+				{# Show admin navbar if user is admin and on /admin/ path #}
+				{% if is_granted('ROLE_ADMIN') and path starts with '/admin/' %}
+					{% include 'partials/_adminSideBar.html.twig' %}
+					{% include 'partials/_adminNavBar.html.twig' %}
+
+					{# Project pages for admin/teacher: use admin sidebar + admin top bar #}
+				{% elseif isProjectStaffPage %}
+					{% include 'partials/_adminSideBar.html.twig' %}
+					{% include 'partials/_adminNavBar.html.twig' %}
+
+					{# Admin outside /admin/: keep the same admin chrome as project pages #}
+				{% elseif is_granted('ROLE_ADMIN') %}
+					{% include 'partials/_adminSideBar.html.twig' %}
+					{% include 'partials/_adminNavBar.html.twig' %}
+
+					{# Student front office: always show user navbar #}
+				{% elseif is_granted('ROLE_STUDENT') %}
+					{% include 'partials/_userNavBar.html.twig' %}
+
+					{# Regular user navbar #}
+				{% else %}
+					{% include 'partials/_userNavBar.html.twig' %}
+				{% endif %}
+
+			{% endif %}
+
+
+			{% block body %}
+				<div class="page-content-wrapper border">
+					{% for message in app.flashes('success') %}
+						<div class="alert alert-success alert-dismissible fade show" role="alert">
+							{{ message }}
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+					{% endfor %}
+
+					{% for message in app.flashes('error') %}
+						<div class="alert alert-danger alert-dismissible fade show" role="alert">
+							{{ message }}
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+					{% endfor %}
+
+				</div>
+			{% endblock %}
+			{% if app.user %}
+				{% include 'partials/_chatbot.html.twig' %}
+
+			{% endif %}
+
+		</div>
+		{% block javascripts %}
+			{{ encore_entry_script_tags('app') }}
+
+
+			<script src="{{ asset('assets/js/chatbot.js') }}"></script>
+
+
+		{% endblock %}
+
+		{# Page footer include for consistent platform footer #}
+		{% include '_includes/page_footer.html.twig' %}
+
+	</body>
+
+</html>

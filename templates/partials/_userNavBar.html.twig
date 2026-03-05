@@ -1,0 +1,208 @@
+<header class="navbar-light navbar-sticky header-static">
+    <style>
+        .user-rgb-menu {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .95rem;
+        }
+
+        .user-rgb-link {
+            position: relative;
+            width: 160px;
+            min-height: 58px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-radius: 12px;
+            padding: .52rem .9rem !important;
+            color: #1f2937 !important;
+            background: rgba(255, 255, 255, 0.9);
+            transition: transform .2s ease, background-color .2s ease;
+            overflow: hidden;
+        }
+
+        .user-rgb-link::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            padding: 1px;
+            border-radius: inherit;
+            background: linear-gradient(120deg, #0ea5e9, #1d4ed8, #38bdf8, #2563eb);
+            background-size: 220% 220%;
+            animation: userBlueMove 4.5s ease infinite;
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .user-rgb-link:hover {
+            transform: translateY(-1px);
+            background: #ffffff;
+        }
+
+        @keyframes userBlueMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .user-menu-logo {
+            width: 130px !important;
+            height: 130px !important;
+            max-height: none !important;
+            object-fit: contain;
+        }
+
+        @media (max-width: 767.98px) {
+            .user-menu-logo {
+                width: 96px !important;
+                height: 96px !important;
+                max-height: none !important;
+            }
+
+            .user-rgb-link {
+                width: 100%;
+                min-height: 52px;
+            }
+        }
+    </style>
+    <!-- Nav START -->
+    <nav class="navbar navbar-expand-xl">
+        <div class="container-fluid px-3 px-xl-5">
+            <!-- Logo START -->
+            <a class="navbar-brand" href="{{ path('home') }}">
+                <img class="light-mode-item navbar-brand-item user-menu-logo" src="{{ asset('build/images/logo-light.eb850868.png') }}" alt="logo">
+            </a>
+            <!-- Logo END -->
+
+            <!-- Responsive navbar toggler -->
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-animation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+
+            <!-- Main navbar START -->
+            <div class="navbar-collapse w-100 collapse" id="navbarCollapse">
+
+                <!-- Nav category menu START -->
+                <ul class="navbar-nav navbar-nav-scroll me-auto">
+                    <!-- Nav item 1 Demos -->
+                    <li class="nav-item dropdown dropdown-menu-shadow-stacked">
+                        <ul class="dropdown-menu" aria-labelledby="categoryMenu">
+
+                            <!-- Dropdown submenu -->
+                            <li class="dropdown-submenu dropend">
+                                <a class="dropdown-item dropdown-toggle" href="#">Development</a>
+                                <ul class="dropdown-menu dropdown-menu-start" data-bs-popper="none">
+                                    <!-- dropdown submenu open right -->
+                                    <li class="dropdown-submenu dropend">
+                                        <a class="dropdown-item dropdown-toggle" href="#">Web Development</a>
+                                        <ul class="dropdown-menu" data-bs-popper="none">
+                                            <li> <a class="dropdown-item" href="#">CSS</a> </li>
+                                            <li> <a class="dropdown-item" href="#">JavaScript</a> </li>
+                                            <li> <a class="dropdown-item" href="#">Angular</a> </li>
+                                            <li> <a class="dropdown-item" href="#">PHP</a> </li>
+                                            <li> <a class="dropdown-item" href="#">HTML</a> </li>
+                                            <li> <a class="dropdown-item" href="#">React</a> </li>
+                                        </ul>
+                                    </li>
+                                    <li> <a class="dropdown-item" href="#">Data Science</a> </li>
+                                    <li> <a class="dropdown-item" href="#">Mobile Development</a> </li>
+                                    <li> <a class="dropdown-item" href="#">Programing Language</a> </li>
+                                    <li> <a class="dropdown-item" href="#">Software Testing</a> </li>
+                                    <li> <a class="dropdown-item" href="#">Software Engineering</a> </li>
+                                    <li> <a class="dropdown-item" href="#">Software Development Tools</a> </li>
+                                </ul>
+                            </li>
+
+
+
+                        </ul>
+                    </li>
+                </ul>
+                <!-- Nav category menu END -->
+
+                <!-- Nav Main menu START -->
+                <ul class="navbar-nav navbar-nav-scroll me-auto user-rgb-menu">
+                    <!-- Nav item 1 Demos -->
+
+
+                    <li class="nav-item">
+                        {% if is_granted('ROLE_STUDENT') %}
+                            <a class="nav-link user-rgb-link" href="{{ path('app_student_cours_index') }}">Cours</a>
+                        {% else %}
+                            <a class="nav-link user-rgb-link" href="{{ path('app_dashboard') }}">Dashboard Cours</a>
+                        {% endif %}
+                    </li>
+
+                    
+
+                    <!-- Nav item 3 Account -->
+                    <li class="nav-item">
+	                        <a class="nav-link user-rgb-link" href="{{ path('marketplace') }}">
+                            Marketplace
+                        </a>
+                    </li>
+                    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_TEACHER') %}
+                        <li class="nav-item">
+	                            <a class="nav-link user-rgb-link" href="{{ path('app_cours_index') }}">Cours</a>
+                        </li>
+                    {% endif %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <li class="nav-item">
+	                            <a class="nav-link user-rgb-link" href="{{ path('admin_dashboard') }}">Dashboard Admin</a>
+                        </li>
+                    {% endif %}
+                    <li class="nav-item">
+	                        <a class="nav-link user-rgb-link" href="{{ path('app_project_index') }}">Projets</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link user-rgb-link" href="{{ path('app_event_index') }}">Evenements</a>
+                    </li>
+                </ul>
+                <!-- Nav Main menu END -->
+
+                <!-- Nav Search END -->
+            </div>
+            <!-- Main navbar END -->
+
+            <!-- Profile START -->
+            <div class="dropdown ms-1 ms-lg-0">
+                <a class="avatar avatar-sm p-0" href="#" id="profileDropdown" role="button" data-bs-auto-close="outside" data-bs-display="static" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img class="avatar-img rounded-circle" src="{{ asset('build/images/avatar/01.jpg') }}" alt="avatar">
+
+                </a>
+                <ul class="dropdown-menu dropdown-animation dropdown-menu-end shadow pt-3" aria-labelledby="profileDropdown">
+                    <!-- Profile info -->
+                    <li class="px-3 mb-3">
+                        <div class="d-flex align-items-center">
+                            <!-- Avatar -->
+                            <div class="avatar me-3">
+                                <img class="avatar-img rounded-circle shadow" src="{{ asset('build/images/avatar/01.jpg') }}" alt="avatar">
+                            </div>
+                            <div>
+                                <a class="h6" href="#">{{ app.user.name }} {{ app.user.lastName }}</a>
+                                <p class="small m-0">{{ app.user.email }}</p>
+                            </div>
+                        </div>
+                    </li>
+                    <li> <hr class="dropdown-divider"></li>
+                    <!-- Links -->
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-gear fa-fw me-2"></i>Edit Profile</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-info-circle fa-fw me-2"></i>Help</a></li>
+                    <li><a class="dropdown-item bg-danger-soft-hover" href="{{ path('app_logout') }}"><i class="bi bi-power fa-fw me-2"></i>Sign Out</a></li>
+                   
+                </ul>
+            </div>
+            <!-- Profile START -->
+        </div>
+    </nav>
+    <!-- Nav END -->
+</header>

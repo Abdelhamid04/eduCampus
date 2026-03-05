@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Exam Result - {{ subject|capitalize }}{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5 text-center">
+                    {% set isPassed = alreadyPassed|default(false) or (result.percent|default(0) >= 50) %}
+                    <h2 class="mb-3">
+                        {{ subject|capitalize }} Exam Result
+                    </h2>
+
+                    <p class="text-muted mb-4">
+                        Here is your performance summary
+                    </p>
+
+                    <div class="mb-4">
+                        <h1 class="fw-bold">
+                            {{ result.percent }}%
+                        </h1>
+                        {% if result.correct is defined and result.total is defined %}
+                            <p class="text-muted">
+                                {{ result.correct }} correct answers out of {{ result.total }}
+                            </p>
+                        {% endif %}
+
+                        <div class="progress mt-3" style="height: 10px;">
+                            <div
+                                class="progress-bar {% if isPassed %}bg-success{% else %}bg-danger{% endif %}"
+                                role="progressbar"
+                                style="width: {{ result.percent }}%;"
+                                aria-valuenow="{{ result.percent }}"
+                                aria-valuemin="0"
+                                aria-valuemax="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if isPassed %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            {% if alreadyPassed|default(false) %}
+                                <strong>Already Passed.</strong> You already passed this exam and received your certificate.
+                            {% else %}
+                                <strong>Congratulations!</strong> You passed the exam.
+                            {% endif %}
+                        </div>
+
+                        {% if record.certificate %}
+                            <a href="{{ record.certificate }}"
+                               class="btn btn-outline-success mt-2"
+                               target="_blank">
+                                <i class="bi bi-award-fill me-1"></i>
+                                Download certificate
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-danger">
+                            <i class="bi bi-x-circle-fill me-2"></i>
+                            <strong>Unfortunately.</strong> You did not pass this exam.
+                        </div>
+
+                        {% if (remaining|default(0)) > 0 %}
+                            <p class="text-muted">
+                                You still have <strong>{{ remaining }}</strong> attempt(s) remaining.
+                            </p>
+                            <a href="{{ path('exam_take', {'examId': exam.id}) }}"
+                               class="btn btn-warning mt-2">
+                                <i class="bi bi-arrow-repeat me-1"></i>
+                                Retake exam
+                            </a>
+                        {% else %}
+                            <p class="text-muted">
+                                You have used all allowed attempts.
+                            </p>
+                        {% endif %}
+                    {% endif %}
+
+                    <hr class="my-4">
+
+                    <a href="{{ path('home') }}" class="btn btn-secondary">
+                        <i class="bi bi-house-fill me-1"></i>
+                        Return home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

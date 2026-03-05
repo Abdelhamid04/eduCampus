@@ -1,0 +1,287 @@
+{{ form_start(form, {
+    'attr': {
+        'id': 'td-form',
+        'novalidate': 'novalidate',
+        'enctype': 'multipart/form-data',
+        'data-require-file': (is_edit is defined and is_edit) ? '0' : '1',
+        'data-default-niveau': form.vars.data and form.vars.data.cours ? (form.vars.data.cours.niveau|default('')) : '',
+        'data-default-domaine': form.vars.data and form.vars.data.cours ? (form.vars.data.cours.domaine|default('')) : ''
+    }
+}) }}
+    {% if form.vars.errors|length > 0 %}
+        <div class="alert alert-danger">
+            {{ form_errors(form) }}
+        </div>
+    {% endif %}
+    <div class="card">
+        <div class="card-body">
+            <div class="mb-3 {{ form.titre.vars.errors|length > 0 ? 'has-error' : '' }}">
+                {{ form_label(form.titre, null, {'label_attr': {'class': 'form-label' ~ (form.titre.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                {{ form_widget(form.titre, {'attr': {'class': 'form-control' ~ (form.titre.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                {{ form_errors(form.titre) }}
+            </div>
+
+            <div class="mb-3 {{ form.description.vars.errors|length > 0 ? 'has-error' : '' }}">
+                {{ form_label(form.description, null, {'label_attr': {'class': 'form-label' ~ (form.description.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                {{ form_widget(form.description, {'attr': {'class': 'form-control' ~ (form.description.vars.errors|length > 0 ? ' is-invalid' : ''), 'rows': 4}}) }}
+                {{ form_errors(form.description) }}
+            </div>
+
+            <div class="mb-3 {{ form.dateCreation.vars.errors|length > 0 ? 'has-error' : '' }}">
+                {{ form_label(form.dateCreation, null, {'label_attr': {'class': 'form-label' ~ (form.dateCreation.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                {{ form_widget(form.dateCreation, {'attr': {'class': 'form-control' ~ (form.dateCreation.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                {{ form_errors(form.dateCreation) }}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="td-cours-niveau" class="form-label">Niveau</label>
+                    <input
+                        id="td-cours-niveau"
+                        type="text"
+                        class="form-control"
+                        readonly
+                        value="{{ form.vars.data and form.vars.data.cours and form.vars.data.cours.niveau ? form.vars.data.cours.niveau : 'Niveau non defini' }}"
+                    >
+                    {{ form_widget(form.niveau, {'attr': {'class': 'd-none'}}) }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="td-cours-domaine" class="form-label">Domaine</label>
+                    <input
+                        id="td-cours-domaine"
+                        type="text"
+                        class="form-control"
+                        readonly
+                        value="{{ form.vars.data and form.vars.data.cours and form.vars.data.cours.domaine ? form.vars.data.cours.domaine : 'Domaine non defini' }}"
+                    >
+                </div>
+            </div>
+
+            <div class="mb-3 {{ form.fichier.vars.errors|length > 0 ? 'has-error' : '' }}">
+                {{ form_label(form.fichier, 'Fichier a telecharger', {'label_attr': {'class': 'form-label' ~ (form.fichier.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                {{ form_widget(form.fichier, {'attr': {'class': 'form-control' ~ (form.fichier.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                {{ form_errors(form.fichier) }}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3 {{ form.cours.vars.errors|length > 0 ? 'has-error' : '' }}">
+                    {{ form_label(form.cours, null, {'label_attr': {'class': 'form-label' ~ (form.cours.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                    {{ form_widget(form.cours, {'attr': {'class': 'form-select' ~ (form.cours.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                    {{ form_errors(form.cours) }}
+                </div>
+                <div class="col-md-6 mb-3 {{ form.chapitre.vars.errors|length > 0 ? 'has-error' : '' }}">
+                    {{ form_label(form.chapitre, null, {'label_attr': {'class': 'form-label' ~ (form.chapitre.vars.errors|length > 0 ? ' is-invalid-label' : '')}}) }}
+                    {{ form_widget(form.chapitre, {'attr': {'class': 'form-select' ~ (form.chapitre.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                    {{ form_errors(form.chapitre) }}
+                </div>
+            </div>
+
+            <button class="btn btn-primary">
+                <i class="bi bi-check-circle me-1"></i>{{ is_edit is defined ? 'Mettre a jour' : 'Creer TD' }}
+            </button>
+        </div>
+    </div>
+{{ form_end(form) }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('td-form');
+    if (!form) {
+        return;
+    }
+
+    const rules = [
+        { id: '{{ form.titre.vars.id }}', label: 'Titre', required: true, minLength: 3 },
+        { id: '{{ form.description.vars.id }}', label: 'Description', required: true, minLength: 10 },
+        { id: '{{ form.cours.vars.id }}', label: 'Cours', required: true },
+        { id: '{{ form.chapitre.vars.id }}', label: 'Chapitre', required: true }
+    ];
+
+    const fileRequired = form.dataset.requireFile === '1';
+    if (fileRequired) {
+        rules.push({ id: '{{ form.fichier.vars.id }}', label: 'Fichier', required: true });
+    }
+
+    const coursField = document.getElementById('{{ form.cours.vars.id }}');
+    const chapitreField = document.getElementById('{{ form.chapitre.vars.id }}');
+    const niveauHiddenField = document.getElementById('{{ form.niveau.vars.id }}');
+    const niveauAutoField = document.getElementById('td-cours-niveau');
+    const domaineAutoField = document.getElementById('td-cours-domaine');
+
+    const defaultNiveau = (form.dataset.defaultNiveau || '').trim();
+    const defaultDomaine = (form.dataset.defaultDomaine || '').trim();
+
+    function setMeta(niveau, domaine) {
+        const n = (niveau || defaultNiveau || 'Niveau non defini').trim();
+        const d = (domaine || defaultDomaine || 'Domaine non defini').trim();
+
+        if (niveauAutoField) {
+            niveauAutoField.value = n;
+        }
+        if (domaineAutoField) {
+            domaineAutoField.value = d;
+        }
+        if (niveauHiddenField) {
+            niveauHiddenField.value = n === 'Niveau non defini' ? '' : n;
+        }
+    }
+
+    function updateFromCourse() {
+        if (!coursField) {
+            return;
+        }
+        const selected = coursField.options[coursField.selectedIndex];
+        const niveau = selected ? (selected.getAttribute('data-niveau') || '') : '';
+        const domaine = selected ? (selected.getAttribute('data-domaine') || '') : '';
+        setMeta(niveau, domaine);
+    }
+
+    function autoSelectChapitreForCours() {
+        if (!coursField || !chapitreField || chapitreField.disabled) {
+            return;
+        }
+
+        const coursId = (coursField.value || '').trim();
+        let foundSelected = false;
+        let firstMatchingValue = '';
+
+        Array.from(chapitreField.options).forEach(function (option) {
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+
+            const optionCoursId = (option.getAttribute('data-cours-id') || '').trim();
+            const matches = !coursId || optionCoursId === coursId;
+
+            option.hidden = !matches;
+            option.disabled = !matches;
+
+            if (matches && !firstMatchingValue) {
+                firstMatchingValue = option.value;
+            }
+            if (matches && option.selected) {
+                foundSelected = true;
+            }
+        });
+
+        if (!foundSelected && firstMatchingValue) {
+            chapitreField.value = firstMatchingValue;
+            updateFromChapitre();
+        }
+    }
+
+    function updateFromChapitre() {
+        if (!chapitreField) {
+            return;
+        }
+
+        const selectedChapitre = chapitreField.options[chapitreField.selectedIndex];
+        if (!selectedChapitre) {
+            return;
+        }
+
+        const chapitreCoursId = selectedChapitre.getAttribute('data-cours-id') || '';
+        const chapitreNiveau = selectedChapitre.getAttribute('data-niveau') || '';
+        const chapitreDomaine = selectedChapitre.getAttribute('data-domaine') || '';
+
+        if (chapitreCoursId && coursField) {
+            coursField.value = chapitreCoursId;
+        }
+
+        setMeta(chapitreNiveau, chapitreDomaine);
+    }
+
+    function clearFieldError(field) {
+        field.classList.remove('is-invalid');
+        const parent = field.closest('.mb-3, .col-md-6');
+        if (!parent) {
+            return;
+        }
+        const jsError = parent.querySelector('.js-invalid-feedback');
+        if (jsError) {
+            jsError.remove();
+        }
+    }
+
+    function showFieldError(field, message) {
+        field.classList.add('is-invalid');
+        const parent = field.closest('.mb-3, .col-md-6');
+        if (!parent) {
+            return;
+        }
+        let feedback = parent.querySelector('.js-invalid-feedback');
+        if (!feedback) {
+            feedback = document.createElement('div');
+            feedback.className = 'invalid-feedback d-block js-invalid-feedback';
+            parent.appendChild(feedback);
+        }
+        feedback.textContent = message;
+    }
+
+    form.addEventListener('submit', function (event) {
+        let firstInvalidField = null;
+
+        rules.forEach(function (rule) {
+            const field = document.getElementById(rule.id);
+            if (!field) {
+                return;
+            }
+
+            clearFieldError(field);
+
+            const rawValue = (field.value || '').trim();
+            if (rule.required && rawValue === '') {
+                showFieldError(field, rule.label + ' est obligatoire.');
+                if (!firstInvalidField) {
+                    firstInvalidField = field;
+                }
+                return;
+            }
+
+            if (rule.minLength && rawValue.length > 0 && rawValue.length < rule.minLength) {
+                showFieldError(field, rule.label + ' doit contenir au moins ' + rule.minLength + ' caracteres.');
+                if (!firstInvalidField) {
+                    firstInvalidField = field;
+                }
+            }
+        });
+
+        if ((niveauHiddenField?.value || '').trim() === '') {
+            const field = coursField || chapitreField;
+            if (field) {
+                showFieldError(field, 'Le niveau doit etre renseigne automatiquement via le cours.');
+                firstInvalidField = firstInvalidField || field;
+            }
+        }
+
+        if (firstInvalidField) {
+            event.preventDefault();
+            firstInvalidField.focus();
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type=\"submit\"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+        }
+    });
+
+    if (chapitreField) {
+        chapitreField.addEventListener('change', updateFromChapitre);
+    }
+    if (coursField) {
+        coursField.addEventListener('change', function () {
+            updateFromCourse();
+            autoSelectChapitreForCours();
+        });
+    }
+
+    // Priority to chapitre; fallback to cours only if chapitre has no metadata.
+    autoSelectChapitreForCours();
+    updateFromChapitre();
+    if ((niveauAutoField?.value || '').trim() === '' || (niveauAutoField?.value || '').trim() === 'Niveau non defini') {
+        updateFromCourse();
+    }
+});
+</script>

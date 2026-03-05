@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Examens par cours{% endblock %}
+
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+            <div>
+                <h1 class="h2 mb-1">Examens du cours</h1>
+                <p class="text-muted mb-0">{{ cour.titre ?? 'Cours' }}</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                    {{ exams|length }} examen{{ exams|length > 1 ? 's' : '' }}
+                </span>
+                <a href="{{ path('exam_index') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Retour
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="ma-card">
+        <div class="card-body p-0">
+            {% if exams|length == 0 %}
+                <div class="text-center py-5 px-3">
+                    <i class="bi bi-inbox fs-3 text-muted"></i>
+                    <h5 class="mt-2 mb-1">Aucun examen disponible</h5>
+                    <p class="text-muted mb-0">Ce cours ne contient pas encore de quiz.</p>
+                </div>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 ma-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Titre</th>
+                                <th>Date</th>
+                                <th class="pe-3 text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in exams %}
+                                <tr>
+                                    <td class="ps-3 fw-semibold">{{ exam.titre }}</td>
+                                    <td class="text-muted text-nowrap">{{ exam.dateCreation|date('d/m/Y H:i') }}</td>
+                                    <td class="pe-3 text-end">
+                                        <a href="{{ path('exam_take', {'examId': exam.id}) }}" class="btn btn-sm btn-outline-primary">
+                                            Ouvrir
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

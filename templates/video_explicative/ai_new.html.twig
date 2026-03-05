@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Generer Video IA{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    <div class="page-content-wrapper border p-3 p-md-4 market-admin">
+        <section class="ma-hero mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+                <div>
+                    <h1 class="h2 mb-1">Generer une video animee IA</h1>
+                    <p class="text-muted mb-0">L enseignant fournit une description. L IA genere la narration et la video.</p>
+                </div>
+                <a href="{{ chapitreId ? path('app_video_index', {'chapitre': chapitreId}) : path('app_video_index') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Retour
+                </a>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <article class="ma-card p-3 p-md-4">
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                        <div class="mb-3">
+                            {{ form_label(form.titre, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.titre, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.titre) }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form_label(form.description, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.description, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.description) }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form_label(form.chapitre, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.chapitre, {'attr': {'class': 'form-select'}}) }}
+                            {{ form_errors(form.chapitre) }}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-magic me-1"></i>Generer video IA
+                        </button>
+                    {{ form_end(form) }}
+                </article>
+            </div>
+
+            <div class="col-lg-4">
+                <aside class="ma-card p-3 p-md-4">
+                    <h6 class="mb-3">Notes</h6>
+                    <ul class="small text-muted mb-0 ps-3">
+                        <li>Le rendu utilise OpenAI + ffmpeg.</li>
+                        <li>La video generee est en MP4 dans uploads/videos.</li>
+                        <li>Une entree Video explicative est creee automatiquement.</li>
+                    </ul>
+                </aside>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

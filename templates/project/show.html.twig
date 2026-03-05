@@ -1,0 +1,259 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/_marketplace_admin_styles.html.twig' %}
+    <style>
+        .mono-date {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+{% set isStaff = is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN') %}
+{% set submissionCount = submissions|default([])|length %}
+{% set isLate = project.deadline and project.deadline < date() %}
+{% set projectMeetingRoom = 'project-' ~ project.id %}
+
+<div class="page-content-wrapper border p-3 p-md-4 market-admin">
+    <section class="ma-hero mb-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-start gap-3 position-relative">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="ma-chip">Projet</span>
+                    <span class="ma-chip">{{ isLate ? 'Echu' : 'Actif' }}</span>
+                    <span class="ma-chip">Deadline: {{ project.deadline ? project.deadline|date('d/m/Y H:i') : 'Non definie' }}</span>
+                </div>
+                <h1 class="h2 mb-2">{{ project.title }}</h1>
+                <p class="text-muted mb-0">{{ project.description|default('Aucune description.') }}</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if is_granted('ROLE_STUDENT') %}
+                    <a href="{{ path('app_project_submit', {'id': project.id}) }}" class="btn btn-primary">
+                        <i class="bi bi-send me-1"></i>Soumettre
+                    </a>
+                    <a href="{{ path('app_project_meeting_room', {'room': projectMeetingRoom}) }}" class="btn btn-outline-success">
+                        <i class="bi bi-camera-video me-1"></i>Rejoindre meeting
+                    </a>
+                {% endif %}
+                {% if isStaff %}
+                    <a href="{{ path('app_project_meeting_room', {'room': projectMeetingRoom}) }}" class="btn btn-outline-success">
+                        <i class="bi bi-camera-video me-1"></i>Meeting projet
+                    </a>
+                    <a href="{{ path('app_project_submissions', {'id': project.id}) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-collection me-1"></i>Soumissions
+                    </a>
+                    <a href="{{ path('app_project_edit', {'id': project.id}) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil-square me-1"></i>Modifier
+                    </a>
+                    <a href="{{ path('app_project_delete_confirm', {'id': project.id}) }}" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>Supprimer
+                    </a>
+                {% endif %}
+                <a href="{{ path('app_project_index') }}" class="btn btn-light border">
+                    <i class="bi bi-arrow-left me-1"></i>Retour
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="ma-kpi">
+                <div class="small text-muted">Soumissions</div>
+                <div class="h4 mb-0">{{ submissionCount }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ma-kpi">
+                <div class="small text-muted">Statut</div>
+                <div class="h6 mb-0">{{ isLate ? 'Echu' : 'Actif' }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ma-kpi">
+                <div class="small text-muted">Acces</div>
+                <div class="h6 mb-0">{{ isStaff ? 'Staff/Admin' : 'Etudiant' }}</div>
+            </div>
+        </div>
+    </section>
+
+    {% if can_view_submissions and submissions is defined %}
+        <article class="ma-card mb-4">
+            <div class="p-3 p-md-4 border-bottom d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                <h2 class="h5 mb-0">Soumissions des etudiants</h2>
+                <a href="{{ path('app_project_submissions', {'id': project.id}) }}" class="btn btn-sm btn-outline-primary">Vue detaillee</a>
+            </div>
+
+            <div class="p-3 border-bottom">
+                <div class="row g-2 p-2 ma-kpi">
+                    <div class="col-lg-7">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                            <input id="submission-search" type="search" class="form-control" placeholder="Rechercher par email ou texte">
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <select id="submission-sort" class="form-select">
+                            <option value="date-desc">Date: plus recente</option>
+                            <option value="date-asc">Date: plus ancienne</option>
+                            <option value="email-asc">Email A-Z</option>
+                            <option value="email-desc">Email Z-A</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-0">
+                {% if submissions|length > 0 %}
+                    <div id="submission-no-match" class="text-center py-4 d-none">
+                        <i class="bi bi-search text-muted fs-4"></i>
+                        <p class="text-muted mb-0 mt-2">Aucun resultat pour cette recherche.</p>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 ma-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Etudiant</th>
+                                    <th>Reponse</th>
+                                    <th class="text-center">Fichiers</th>
+                                    <th>Date</th>
+                                    <th class="pe-3 text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submission-table-body">
+                                {% for s in submissions %}
+                                    {% set email = submission_student_emails[s.id]|default('Utilisateur supprime') %}
+                                    {% set cleanText = s.textResponse|default('-')|striptags %}
+                                    <tr
+                                        class="submission-row"
+                                        data-email="{{ email|lower|e('html_attr') }}"
+                                        data-text="{{ cleanText|lower|e('html_attr') }}"
+                                        data-date="{{ s.submittedAt ? s.submittedAt|date('U') : 0 }}"
+                                    >
+                                        <td class="ps-3 fw-semibold">{{ email }}</td>
+                                        <td>{{ cleanText|length > 90 ? cleanText|slice(0, 90) ~ '...' : cleanText }}</td>
+                                        <td class="text-center">
+                                            {% if s.cahierPath %}<a href="{{ asset(s.cahierPath) }}" class="btn btn-sm btn-outline-primary me-1" target="_blank">Cahier</a>{% endif %}
+                                            {% if s.dossierPath %}<a href="{{ asset(s.dossierPath) }}" class="btn btn-sm btn-outline-secondary" target="_blank">Dossier</a>{% endif %}
+                                            {% if not s.cahierPath and not s.dossierPath %}<span class="badge bg-light text-muted border">N/A</span>{% endif %}
+                                        </td>
+                                        <td class="text-nowrap text-muted mono-date">{{ s.submittedAt ? s.submittedAt|date('d/m/Y H:i') : '-' }}</td>
+                                        <td class="pe-3 text-end">
+                                            <form method="post" action="{{ path('app_project_submission_delete', {'id': s.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_submission' ~ s.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 px-3">
+                        <i class="bi bi-inbox fs-3 text-muted"></i>
+                        <h5 class="mt-2 mb-1">Aucune soumission</h5>
+                        <p class="text-muted mb-0">Les soumissions s'afficheront ici.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    {% endif %}
+
+    {% if can_view_own_responses %}
+        <article class="ma-card mb-4">
+            <div class="p-3 p-md-4 border-bottom">
+                <h2 class="h5 mb-0">Votre soumission</h2>
+            </div>
+            <div class="p-3 p-md-4">
+                {% if own_submission is defined and own_submission %}
+                    <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+                        <div>
+                            <div class="text-muted mb-2"><i class="bi bi-clock me-1"></i>Soumis le {{ own_submission.submittedAt ? own_submission.submittedAt|date('d/m/Y H:i') : '-' }}</div>
+                            <p class="mb-3">{{ own_submission.textResponse|default('-')|e }}</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if own_submission.cahierPath %}<a href="{{ asset(own_submission.cahierPath) }}" class="btn btn-sm btn-outline-primary" target="_blank">Cahier</a>{% endif %}
+                                {% if own_submission.dossierPath %}<a href="{{ asset(own_submission.dossierPath) }}" class="btn btn-sm btn-outline-secondary" target="_blank">Dossier</a>{% endif %}
+                            </div>
+                        </div>
+                        <div>
+                            <a href="{{ path('app_project_submission_edit', {'id': own_submission.id}) }}" class="btn btn-outline-primary">
+                                <i class="bi bi-pencil-square me-1"></i>Modifier
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-info-circle fs-4 text-muted"></i>
+                        <h6 class="mt-2 mb-1">Vous n'avez pas encore soumis de reponse</h6>
+                        <p class="text-muted mb-3">Utilisez le bouton ci-dessous pour envoyer votre livrable.</p>
+                        <a href="{{ path('app_project_submit', {'id': project.id}) }}" class="btn btn-primary">Soumettre projet</a>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    {% endif %}
+
+    <article class="ma-card">
+        <div class="p-3 p-md-4 border-bottom">
+            <h2 class="h5 mb-0">Tableau Kanban</h2>
+        </div>
+        <div class="p-3 p-md-4">
+            {% include 'kanban/_fragment.html.twig' with { 'project': project, 'tasks': kanban_tasks, 'kanban_student_emails': kanban_student_emails|default({}) } %}
+        </div>
+    </article>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var searchInput = document.getElementById('submission-search');
+            var sortSelect = document.getElementById('submission-sort');
+            var tbody = document.getElementById('submission-table-body');
+            var noMatch = document.getElementById('submission-no-match');
+            if (!searchInput || !sortSelect || !tbody) return;
+
+            var rows = Array.prototype.slice.call(tbody.querySelectorAll('.submission-row'));
+            var normalize = function (v) { return (v || '').toString().trim().toLowerCase(); };
+
+            var run = function () {
+                var query = normalize(searchInput.value);
+                var sort = sortSelect.value || 'date-desc';
+                var visible = [];
+
+                rows.forEach(function (row) {
+                    var blob = normalize(row.getAttribute('data-email')) + ' ' + normalize(row.getAttribute('data-text'));
+                    var show = !query || blob.indexOf(query) !== -1;
+                    row.classList.toggle('d-none', !show);
+                    if (show) visible.push(row);
+                });
+
+                visible.sort(function (a, b) {
+                    if (sort === 'email-asc') return normalize(a.getAttribute('data-email')).localeCompare(normalize(b.getAttribute('data-email')));
+                    if (sort === 'email-desc') return normalize(b.getAttribute('data-email')).localeCompare(normalize(a.getAttribute('data-email')));
+                    var ad = parseInt(a.getAttribute('data-date') || '0', 10);
+                    var bd = parseInt(b.getAttribute('data-date') || '0', 10);
+                    return sort === 'date-asc' ? ad - bd : bd - ad;
+                });
+
+                visible.forEach(function (row) { tbody.appendChild(row); });
+                if (noMatch) noMatch.classList.toggle('d-none', visible.length !== 0);
+            };
+
+            var t = null;
+            searchInput.addEventListener('input', function () {
+                clearTimeout(t);
+                t = setTimeout(run, 180);
+            });
+            sortSelect.addEventListener('change', run);
+            run();
+        });
+    </script>
+{% endblock %}
